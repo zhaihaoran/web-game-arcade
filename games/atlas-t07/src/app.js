@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {setupCommandBar} from './command-bar.js';
-import {drawOverview} from './overview.js';
+import {drawOverview,makeCornerMap} from './overview.js';
 import {displayFleet,setupComparison} from './comparison.js';
 import {setupNight} from './night.js';
 import {setupCourse} from './course.js';
@@ -66,6 +66,8 @@ const traces=prints.map(()=>{const o=new T.Line(new T.BufferGeometry(),trackMate
 const controls={az:-1.05,el:.46,zoom:1,view:'iso'};
 const drivingScreen=el('driving-screen'),drawing=stage.closest('.drawing'),drawingHome=drawing.parentNode,drawingNext=drawing.nextElementSibling;
 const overviewInk=el('overview-ink'),terrainNames={ridge:'丘陵',dune:'沙丘',basalt:'砾原',city:'城市'};
+const cornerMap=makeCornerMap(el('corner-map'));
+let previousDrivingView='iso';
 const commands=setupCommandBar(drawing.querySelector('.command-bar'),()=>{keys.clear();lastMap=-1;invalidate()});
 let screenScroll=null;
 const keys=new Set(),pressedPointers=new Map(),frameSize={w:1,h:1,span:8};let pinchDistance=0,dragged=false,lastTap={t:0,x:0,y:0},lastUI=0,lastMap=0;
@@ -75,11 +77,13 @@ const touchCapable=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoi
 const modes={iso:[-1.05,.46],side:[-Math.PI/2,.12],top:[-Math.PI/2,1.56]};
 function setView(view){
  invalidate();
- const seat=view==='seat',overview=view==='overview';controls.view=view;camera=seat?seatCamera:drawingCamera;
+ const seat=view==='seat',overview=view==='overview';
+ if(overview&&controls.view!=='overview')previousDrivingView=controls.view;
+ controls.view=view;camera=seat?seatCamera:drawingCamera;
  drawing.classList.toggle('in-seat',seat);drawing.classList.toggle('in-overview',overview);
  horizon.visible=seat;el('cockpit').hidden=!seat;overviewInk.hidden=el('overview-title').hidden=!overview;syncDriveControls();
  if(modes[view])[controls.az,controls.el]=modes[view];
- active('[data-view]','view',view);el('view-code').textContent={iso:'等轴',side:'侧视',top:'俯视',seat:'第一人称',overview:'全局视角'}[view];
+ active('[data-view]','view',view);el('view-code').textContent={iso:'等轴',side:'侧视',top:'俯视',seat:'第一人称',orbit:'自由环绕',overview:'全局视角'}[view];
  el('view-hint').textContent=overview?'点击场地设置航点':seat?(touchCapable?'拖动调整方向和俯仰 · 点按钮开炮':'拖动旋转炮塔和调整俯仰 · F 开炮'):touchCapable?'单指旋转 · 双指缩放 · 双击地面设定航点':'拖动旋转 · 滚轮缩放 · 双击地面设定航点';
  scene.fog.near=overview?110:seat?26:25.5;scene.fog.far=overview?150:seat?85:44;
 }
@@ -378,6 +382,8 @@ function telemetry(){
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 document.querySelectorAll('[data-drive]').forEach(b=>b.onclick=()=>setDrive(b.dataset.drive));
 document.querySelectorAll('[data-terrain]').forEach(b=>b.onclick=()=>{if(b.dataset.terrain!==terrain)setTerrain(b.dataset.terrain)});
+el('corner-map').onclick=()=>{setView('overview');el('overview-back').focus({preventScroll:true})};
+el('overview-back').onclick=()=>{setView(previousDrivingView);el('corner-map').focus({preventScroll:true})};
 el('recenter').onclick=()=>{controls.zoom=1;setView('iso')};el('pause').onclick=()=>setPause(!paused);el('next').onclick=next;
 el('layer-panel').addEventListener('change',invalidate);
 el('layer-route').onchange=e=>{nodes.visible=e.target.checked;lastMap=-1};el('layer-contour').onchange=e=>{land.setContours(e.target.checked);lastMap=-1};
@@ -455,7 +461,11 @@ function frame(now){
  if(controls.view==='overview')drawOverview(overviewInk,frameSize.span,p,target,route,cursor,nodes.visible,course.ghost);
  annotations();drawEjection();
  if(refresh||now-lastUI>100){telemetry();lastUI=now}
- if(refresh||lastMap<0||now-lastMap>100){drawMap();lastMap=now}
+ if(refresh||lastMap<0||now-lastMap>100){
+  drawMap();
+  if(controls.view!=='overview')cornerMap.draw(land,field,el('layer-contour').checked,p,target,route,cursor,nodes.visible,course.ghost);
+  lastMap=now;
+ }
  if(animating)scheduleFrame();else previousFrame=null;
 }
 
