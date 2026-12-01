@@ -45,13 +45,15 @@ export function makePaperRenderer(){
     const pt=visible(target.x,land.he(target.x,target.z),target.z);ctx.fillStyle='#ac542e';ctx.fillRect(pt[0],pt[1]-16,1.5,16);ctx.beginPath();ctx.moveTo(pt[0],pt[1]-16);ctx.lineTo(pt[0]+9,pt[1]-13);ctx.lineTo(pt[0],pt[1]-10);ctx.fill();
    }
    if(!perspective){const shadow=visible(p.x,ground,p.z);ctx.beginPath();ctx.ellipse(shadow[0],shadow[1],2.5*h/(camera.top-camera.bottom),.75*h/(camera.top-camera.bottom),0,0,Math.PI*2);ctx.fillStyle='#3f462e34';ctx.fill()}
-   drawMeshes([field.group,machine.root,effects.group],perspective,field.group,p);
+   drawMeshes([field.group,machine.root,effects.group,state.ghost,state.night.group],camera,field.group,p);
+   state.night.paper(ctx,camera,w,h,p);
  }
  function drawModel(camera,root){
    root.updateMatrixWorld(true);pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-   ctx.clearRect(0,0,w,h);drawMeshes([root],false);
+   ctx.clearRect(0,0,w,h);drawMeshes([root],camera);
  }
- function drawMeshes(roots,perspective,fieldGroup,p){
+ function drawMeshes(roots,camera,fieldGroup,p){
+   const perspective=camera.isPerspectiveCamera;
    const faces=[];
    for(const drawRoot of roots)drawRoot.traverseVisible(o=>{
     if(!fieldGroup&&o.isLineSegments&&o.material.isLineDashedMaterial){

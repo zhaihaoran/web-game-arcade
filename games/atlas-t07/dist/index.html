@@ -31,6 +31,7 @@
 <header class="mast"><div class="brand"><span class="brandmark"><svg><use href="#icon-mount"/></svg></span><span>FIELDWORKS</span><b></b><span class="brand-zh">地形研究所</span></div><div class="mast-right"><a class="arcade-home" href="../../">游戏厅</a><span class="status"><i></i><span id="system-status" role="status">加载中</span></span><button id="help" class="help"><svg><use href="#icon-help"/></svg><span>操作指南</span></button></div></header>
 <main>
 <section class="field-strip" aria-label="城市测绘委托"><span class="field-symbol" aria-hidden="true">⌖</span><div class="field-strip-title"><small>城市测绘委托</small><h2>旧城测绘线</h2></div><span class="field-strip-route">钟楼立面 <i></i> 石板巷 <i></i> 喷泉广场</span><span id="field-progress"></span><button id="recent-motion" hidden>刚才的悬挂回放</button><button id="field-enter" aria-haspopup="dialog" aria-controls="field-book">领取测绘图</button></section>
+<nav class="outing-nav" aria-label="探索玩法"><button id="night-enter" aria-haspopup="dialog"><span aria-hidden="true">☾</span> 旧城夜巡</button><button id="course-enter" aria-haspopup="dialog"><span aria-hidden="true">⌁</span> 自制路线与影子车</button></nav>
 <div class="workspace">
 <section class="drawing" aria-label="三维地形驾驶视图">
 <div id="stage" aria-busy="true" tabindex="0" aria-label="可拖动旋转或使用方向键驾驶的坦克模型"></div>
@@ -40,6 +41,8 @@
 <div class="scene-actions"><button id="open-section" aria-haspopup="dialog" aria-controls="inspection"><svg><use href="#icon-layers"/></svg>内部剖视</button><button id="open-garage" aria-haspopup="dialog" aria-controls="garage"><svg><use href="#icon-cube"/></svg>车型车库</button><button id="expand-drive" aria-haspopup="dialog" aria-expanded="false" aria-controls="driving-screen"><svg><use href="#icon-expand"/></svg><span>放大驾驶</span></button></div>
 <div id="drive-strip" hidden><span id="live-speed">0.0 km/h</span><button id="screen-drive">切到手动</button><button id="screen-pause">暂停</button></div>
 <div id="field-hud" hidden><div><i></i><strong id="field-hud-title"></strong></div><button id="field-hud-action">测绘手册</button><button id="field-hud-replay" hidden>悬挂回放</button></div>
+<div id="night-hud" class="outing-hud" hidden><strong id="night-hint"></strong><button id="night-lamp" aria-pressed="false">打开车灯</button><button id="night-read" disabled>收录印记</button><button id="night-end">返回白天</button></div>
+<div id="course-hud" class="outing-hud" hidden><strong id="course-next"></strong><time id="course-clock"></time><span id="course-ghost-key" hidden>● 影子车</span><button id="course-menu">路线图</button></div>
 <div id="nav-notice" role="status" hidden>航点已移到附近可通行的位置</div>
 <div class="figure-mark"><span>GENERAL ARRANGEMENT</span><b id="view-code">ISO / 01</b></div>
 <div id="annotations" class="part-pins" role="group" aria-label="车辆部件标注"></div><div id="eject-watch" class="eject-watch" hidden><span>退壳观察窗</span><canvas id="eject-drawing" aria-label="退壳口及当前弹壳运动特写"></canvas></div>
@@ -71,7 +74,29 @@
 </main>
 <dialog id="driving-screen" aria-label="放大驾驶视图"></dialog>
 <dialog id="garage" aria-labelledby="garage-heading"><header class="garage-head"><h2 id="garage-heading">车型车库</h2><button id="close-garage" aria-label="关闭车库">×</button></header>
-<div class="garage-layout"><nav id="garage-list" aria-label="选择车型"></nav><section class="garage-file" aria-live="polite"><div class="garage-plate"><img id="garage-art" alt=""></div><p id="garage-era"></p><h3 id="garage-name"></h3><p id="garage-story"></p><a id="garage-source" target="_blank" rel="noopener noreferrer" hidden></a><button id="garage-drive">返回驾驶</button></section></div></dialog>
+<div class="garage-layout"><nav id="garage-list" aria-label="选择车型"></nav><section class="garage-file" aria-live="polite"><div class="garage-plate"><img id="garage-art" alt=""></div><p id="garage-era"></p><h3 id="garage-name"></h3><p id="garage-story"></p><a id="garage-source" target="_blank" rel="noopener noreferrer" hidden></a><button id="garage-compare">双车同台</button><button id="garage-drive">返回驾驶</button></section></div></dialog>
+<dialog id="comparison" class="atelier" aria-labelledby="compare-title">
+ <header class="book-head"><div><small>车型车库</small><h2 id="compare-title">双车同台</h2></div><button id="compare-close" aria-label="关闭双车同台">×</button></header>
+ <div class="compare-plates">
+  <section><label for="compare-a">左车</label><select id="compare-a"></select><canvas id="compare-left"></canvas><p id="compare-detail-0"></p></section>
+  <section><label for="compare-b">右车</label><select id="compare-b"></select><canvas id="compare-right"></canvas><p id="compare-detail-1"></p></section>
+ </div>
+ <div class="compare-tools"><div class="atelier-buttons" aria-label="同步视角"><button data-compare-view="iso">等轴</button><button data-compare-view="side">侧视</button><button data-compare-view="top">俯视</button></div><label>缩放 <input type="range" id="compare-zoom" min=".75" max="1.45" value="1" step=".05"></label></div>
+ <p class="atelier-note">拖动任一辆车可同步旋转。两侧使用相同的游戏模型比例。</p>
+</dialog>
+<dialog id="night-book" class="atelier" aria-labelledby="night-title">
+ <header class="book-head"><div><small>旧城 · 夜间委托</small><h2 id="night-title">路灯下的寻标线</h2></div><button id="night-close" aria-label="收起夜巡手册">×</button></header>
+ <ol id="night-stamps" aria-label="夜巡印记"></ol><p id="night-status"></p>
+ <div class="atelier-buttons"><button id="night-start" class="primary">开始寻标</button><button id="night-roam">自由夜游</button></div>
+</dialog>
+<dialog id="course-book" class="atelier" aria-labelledby="course-title">
+ <header class="book-head"><div><small>导航图 · <span id="course-terrain"></span></small><h2 id="course-title">自制路线与影子车</h2></div><button id="course-close" aria-label="收起路线图">×</button></header>
+ <div class="course-grid"><div class="course-plot"><canvas width="544" height="544" id="course-map" tabindex="0" aria-label="路线编辑地图。点击落点，或用方向键移动、回车落点。"></canvas><span aria-hidden="true">N ↑</span></div>
+ <div class="course-controls"><div class="course-count"><strong>路线标记</strong><span id="course-count"></span></div><p id="course-points"></p><div class="atelier-buttons"><button id="course-undo">撤销一点</button><button id="course-new">新路线</button></div>
+ <p id="course-result"></p><label for="course-driver">驾驶方式</label><select id="course-driver"><option value="auto">自动巡航</option><option value="manual">手动驾驶</option></select>
+ <div class="atelier-buttons"><button id="course-start" class="primary">发车</button><button id="course-share">复制挑战链接</button><button id="course-abort" hidden>结束本次驾驶</button></div>
+ <input id="course-url" readonly hidden aria-label="挑战链接"><p id="course-message" role="status"></p></div></div>
+</dialog>
 <dialog id="inspection" aria-labelledby="section-title">
 <header class="section-header"><div><p id="section-vehicle"></p><h2 id="section-title">车辆结构图鉴</h2></div><button id="section-close" aria-label="关闭结构图鉴">返回驾驶 <span aria-hidden="true">×</span></button></header>
 <div class="section-layout"><div class="section-figure">

@@ -1,4 +1,4 @@
-const vehicles = [
+export const vehicles = [
  {id:'atlas', title:['ATLAS','T-07'], name:'ATLAS T-07', origin:'地形研究所', era:'原创', subtitle:'全地形勘测坦克',
   story:'T-07 是试验场的原创勘测车。车身两侧的橙色识别条、炮塔上的全景观测仪和外露的独立悬挂，都是这辆车的辨识点。'},
  {id:'ft', title:['Renault','FT'], name:'雷诺 FT', origin:'法国', era:'一战', subtitle:'雷诺 FT 轻型坦克',
@@ -15,7 +15,7 @@ const vehicles = [
   source:['美国国防部 · M1 项目记录（PDF）','https://media.defense.gov/1992/Jun/16/2001714609/-1/-1/1/92-104.pdf#page=9']}
 ];
 
-export function setupGarage(onDrive,onClose){
+export function setupGarage(onDrive,onClose,onCompare,racing){
  const el=id=>document.getElementById(id),dialog=el('garage'),list=el('garage-list');
  let current=vehicles[0],selection=current;
  function select(v){
@@ -24,6 +24,8 @@ export function setupGarage(onDrive,onClose){
   el('garage-art').src='./vehicles/'+v.id+'.webp';el('garage-art').alt=v.name+' 游戏模型';
   el('garage-era').textContent=v.origin+' / '+v.era;el('garage-name').textContent=v.name;
   el('garage-story').textContent=v.story;el('garage-drive').textContent=v===current?'返回驾驶':'驾驶这辆车';
+  el('garage-drive').disabled=racing()&&v!==current;
+  if(el('garage-drive').disabled)el('garage-drive').textContent='结束本次路线后可换车';
   const source=el('garage-source');source.hidden=!v.source;
   if(v.source){source.textContent=v.source[0]+' ↗';source.href=v.source[1]}else source.removeAttribute('href');
  }
@@ -32,6 +34,7 @@ export function setupGarage(onDrive,onClose){
   b.type='button';b.dataset.model=v.id;name.textContent=v.name;meta.textContent=v.origin+' · '+v.era;b.append(name,meta);list.append(b);b.onclick=()=>select(v);
  }
  el('open-garage').onclick=()=>{select(current);dialog.showModal();list.querySelector('[aria-pressed="true"]').focus({preventScroll:true})};
+ el('garage-compare').onclick=()=>{dialog.close();onCompare(selection.id)};
  el('close-garage').onclick=()=>dialog.close();
  el('garage-drive').onclick=()=>{
   if(current!==selection){
