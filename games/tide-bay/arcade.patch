@@ -1,0 +1,115 @@
+--- a/src/app/main.ts
++++ b/src/app/main.ts
+@@ -25,6 +25,7 @@
+ //
+ // window.__lc is the debug handle browser tests and the console use.
+ 
++import tideBayStarter from './starter.littlecity?raw';
+ import { sceneNote, type SceneNote } from './scene-note';
+ import { createStatsStrip } from '@/ui/stats/strip';
+ import { createStatsWatch } from '@/ui/stats/watch';
+@@ -80,11 +81,11 @@
+ 
+ // ── which language (src/i18n) ────────────────────────────────────────────
+ // Before anything says a word: ?lang= (a preview), the player's choice in the menu, the browser's languages.
+-await loadLanguage(pickLang({ param: new URLSearchParams(location.search).get('lang'), chosen: storage()?.getItem(LANG_KEY), browser: navigator.languages ?? [navigator.language], path: location.pathname }));
++await loadLanguage(pickLang({ param: new URLSearchParams(location.search).get('lang'), chosen: storage()?.getItem(LANG_KEY), browser: ['zh'], path: location.pathname }));
+ // The festival the winter brings follows the language: the Spring Festival for Chinese speakers.
+ setFestivalStyle(festivalStyleFor(currentLang()));
+ // The tab's name in the player's language (a link shared in another opens with that language's title).
+-document.title = t('Little City: A hand-drawn city builder in your browser');
++document.title = '潮汐湾 · 网页游戏厅';
+ 
+ // ── which town ───────────────────────────────────────────────────────────
+ const params = new URLSearchParams(location.search);
+@@ -109,7 +110,9 @@
+ });
+ 
+ const saved = scn || seedParam !== null ? null : loadTown(storage());
+-const shared = townFromHash(location.hash);
++// Use the harbour only on an ordinary first visit. Imported links and existing towns take precedence.
++const firstVisit = !saved && !scn && seedParam === null && !params.has('post');
++const shared = townFromHash(location.hash || (firstVisit ? '#t=' + tideBayStarter.trim() : ''));
+ /** A shared town opened by someone who has a town of their own: shown, but not saved over theirs until they say so. */
+ let visiting = false;
+ let start: GameStart;
+--- a/src/world/save.ts
++++ b/src/world/save.ts
+@@ -562,7 +562,7 @@
+   setItem(key: string, value: string): void;
+ }
+ 
+-export const SAVE_KEY = 'little-city.town.v1';
++export const SAVE_KEY = 'tide-bay.town.v1';
+ 
+ /** Returns false (and never throws) if storage is unavailable or full (plan Review Focus 5). */
+ export function saveTown(storage: TownStorage | null | undefined, w: World): boolean {
+--- a/src/app/towns.ts
++++ b/src/app/towns.ts
+@@ -22,8 +22,8 @@
+ import { decodeTown, encodeTown, SAVE_KEY, type TownStorage } from '@/world/save';
+ import type { TownEntry, TownLibrary } from './library';
+ 
+-export const ID_KEY = 'little-city.town.id';
+-export const PREVIOUS_KEY = 'little-city.town.previous';
++export const ID_KEY = 'tide-bay.town.id';
++export const PREVIOUS_KEY = 'tide-bay.town.previous';
+ 
+ export type KeeperStorage = TownStorage & { removeItem(key: string): void };
+ 
+--- a/src/app/library.ts
++++ b/src/app/library.ts
+@@ -39,10 +39,10 @@
+   };
+ }
+ 
+-const DB_NAME = 'little-city';
++const DB_NAME = 'tide-bay';
+ const DB_STORE = 'towns';
+ /** The localStorage key of the fallback library (one JSON array). */
+-export const FALLBACK_KEY = 'little-city.towns.v1';
++export const FALLBACK_KEY = 'tide-bay.towns.v1';
+ 
+ function request<T>(r: IDBRequest<T>): Promise<T> {
+   return new Promise((resolve, reject) => {
+--- a/src/i18n/index.ts
++++ b/src/i18n/index.ts
+@@ -36,7 +36,7 @@
+ /** The locale numbers, dates and plural rules use (Chinese is Simplified, Portuguese Brazilian). */
+ const LOCALE: Record<Lang, string> = { en: 'en', zh: 'zh-CN', es: 'es', fr: 'fr', pt: 'pt-BR', ja: 'ja', ko: 'ko', de: 'de', tr: 'tr' };
+ 
+-export const LANG_KEY = 'little-city.lang';
++export const LANG_KEY = 'tide-bay.lang';
+ 
+ /** A line with forms for counts; the key is its `other` form. */
+ export interface Plural {
+--- a/src/ui/files.ts
++++ b/src/ui/files.ts
+@@ -5,7 +5,7 @@
+ // only the browser side of it.
+ 
+ import type { World } from '@/core/world';
+-import { currentLang, langPath, t } from '@/i18n';
++import { currentLang, t } from '@/i18n';
+ import { PALETTE } from '@/style/palette';
+ import { decodeTown, encodeTown, type DecodeResult } from '@/world/save';
+ 
+@@ -20,7 +20,7 @@
+  * (/ja/), so the link's preview card is in their language (tools/seo writes those pages); whoever opens it
+  * still plays in their own.
+  */
+-export function shareLink(world: World, base: string = location.origin + langPath(currentLang())): string | null {
++export function shareLink(world: World, base: string = new URL('./', location.href).href + '?lang=' + currentLang()): string | null {
+   const code = encodeTown(world);
+   return code.length > LINK_LIMIT ? null : `${base}${LINK_PREFIX}${code}`;
+ }
+--- a/src/ui/menu.ts
++++ b/src/ui/menu.ts
+@@ -291,6 +291,7 @@
+         : null;
+     panel.replaceChildren(
+       ...(actions.guide && actions.showGuide?.() ? [item('guide', 'guide', t('Almanac'), actions.guide)] : []),
++      item('arcade-home', 'island', '返回游戏厅', () => location.assign(new URL('../../', location.href))),
+       item('grow', 'grow', t('Grow a town'), showGrow, true),
+       el('div', { class: 'lc-menu-rule' }),
+       ...(actions.myTowns ? [item('towns', 'towns', t('My towns'), actions.myTowns)] : []),
