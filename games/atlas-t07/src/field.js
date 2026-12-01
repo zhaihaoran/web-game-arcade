@@ -109,6 +109,20 @@ function cityBlock(group,buildings,obstacles,x,z,index){
   cyl(house,w*.20,height+.67,-d*.18,.42,.42,.58,0x92998c);
   cyl(house,w*.20,height+.99,-d*.18,.22,.48,.12,0x737c71);
  }
+ if(x===-8&&z===-8){
+  const y=height+.42;
+  box(house,0,y+1.30,.65,1.72,2.6,1.55,0xcab79d);
+  box(house,0,y+2.59,.65,1.92,.18,1.76,trim);
+  const roof=cyl(house,0,y+3.25,.65,.08,1.38,1.22,0x688477,4);roof.rotation.y=Math.PI/4;
+  for(const sign of [-1,1]){
+   const faceZ=.65+sign*.805;
+   for(const [r,off,col] of [[.68,0,0x586e61],[.59,.04,0xece0bd]]){
+    const dial=cyl(house,0,y+1.60,faceZ+sign*off,r,r,.06,col,32);dial.rotation.x=Math.PI/2;
+   }
+   for(let i=0;i<12;i++){const a=i*Math.PI/6;const tick=box(house,Math.sin(a)*.49,y+1.60+Math.cos(a)*.49,faceZ+sign*.09,.035,.083,.032,0x536659);tick.rotation.z=-a}
+   box(house,.12,y+1.62,faceZ+sign*.12,.28,.044,.027,glass);box(house,-.035,y+1.78,faceZ+sign*.12,.042,.37,.027,glass).rotation.z=.18;
+  }
+ }
  mergeParts(house);
  const bounds=new T.Box3().setFromObject(house);
  const block={x,z,hx:w/2+.16,hz:d/2+.30,r:Math.hypot(w,d)/2,height:bounds.max.y,object:house,bounds};
@@ -126,9 +140,31 @@ function cityBlock(group,buildings,obstacles,x,z,index){
  }
  mergeParts(lamp);
 }
+function civicSquare(group,buildings,obstacles){
+ const monument=new T.Group();monument.position.set(8,0,8);group.add(monument);
+ cyl(monument,0,.12,0,1.52,1.62,.22,0xa89c80,16);
+ cyl(monument,0,.26,0,1.34,1.40,.16,0xd9ccb0,16);
+ cyl(monument,0,.35,0,1.18,1.18,.05,0x769f9b,24);
+ cyl(monument,0,.89,0,.22,.34,1.10,0xb6a984,8);
+ cyl(monument,0,1.50,0,.70,.20,.25,0xd2c6a7,16);
+ cyl(monument,0,1.82,0,.09,.15,.46,0x779c91,12);
+ mergeParts(monument);
+ const fountain={x:8,z:8,r:1.60,height:2.05,object:monument};buildings.push(fountain);obstacles.push(fountain);
+ for(const dx of [-3.35,3.35]){
+  const bench=new T.Group();bench.position.set(8+dx,0,8);group.add(bench);
+  for(const dz of [-.64,.64])box(bench,0,.26,dz,.34,.50,.15,0x657668);
+  for(const xx of [-.18,0,.18])box(bench,xx,.51,0,.14,.085,1.79,0xa0815e);
+  box(bench,Math.sign(dx)*.25,.76,0,.08,.32,1.80,0xa0815e);mergeParts(bench);obstacles.push({x:8+dx,z:8,r:.83});
+ }
+}
 export function makeField(land,type){
  const group=new T.Group(),obstacles=[],buildings=[],targets=[];
- if(type==='city'){let i=0;for(const x of [-24,-8,8,24])for(const z of [-24,-8,8,24])cityBlock(group,buildings,obstacles,x,z,(i++ + (x+24)/16)%4)}
+ if(type==='city'){
+  let i=0;for(const x of [-24,-8,8,24])for(const z of [-24,-8,8,24]){
+   const style=(i+++(x+24)/16)%4;
+   if(x===8&&z===8)civicSquare(group,buildings,obstacles);else cityBlock(group,buildings,obstacles,x,z,style);
+  }
+ }
  const placements=type==='city'?[]:type==='dune'?[[-7,12,0],[19,-11,1],[-22,-13,0],[9,23,0]]:type==='basalt'?[[-5,11,1],[17,-13,0],[-21,-12,0],[12,24,0]]:[[-5,12,0],[18,-10,1],[-21,-13,0],[10,24,1]];
  placements.forEach(([x,z,style],i)=>{
   const o=new T.Group();o.position.set(x,land.he(x,z)-.06,z);o.rotation.y=.4+i*.83;

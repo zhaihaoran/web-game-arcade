@@ -126,18 +126,19 @@ function makeTrack(root,side,design={}){
    cyl(shoe,.042,.013,sign*.279,.021,.021,.014,0xaaa792,'z',6);
  }
  batchRigidParts(shoe);const part=shoe.children.find(o=>o.isMesh);
- const pads=new T.InstancedMesh(part.geometry,part.material,count);
+ const pads=new T.InstancedMesh(part.geometry,part.material,count);pads.userData.fineTrackDetails=true;
  box(g,-.05,1.075,0,4.75,.10,.23,ink);
  for(const x of [-1.45,-.48,.48,1.45])cyl(g,x,.99,side*.04,.13,.13,.27,iron,'z',18);
  links.castShadow=true;links.receiveShadow=true;g.add(links,pads);
- const ghost=new T.Object3D();let phase=0;
- function update(dt,travel,offsets){
+ const ghost=new T.Object3D();let travel=0;
+ function applyPose(distance,offsets,parts){
+   const {links,pads,wheels,suspension,sprockets}=parts;
    const nodes=[];function point(x,y){nodes.push(new T.Vector2(x,y))}
    point(-2.52-.39,.84);point(-2.80,.52);point(xs[0],.09+offsets[0]);
    for(let j=1;j<xs.length;j++)point(xs[j],.09+offsets[j]);
    point(2.80,.52+frontLift);point(2.91,.84+frontLift);point(2.86,1.06+frontLift);point(2.69,1.20+frontLift);point(2.49,1.24+frontLift);point(1.20,1.18);point(0,1.16);point(-1.2,1.18);point(-2.52,1.24);point(-2.75,1.15);point(-2.88,1.02);nodes.push(nodes[0]);
    const lengths=[0];for(let i=1;i<nodes.length;i++)lengths.push(lengths[i-1]+nodes[i].distanceTo(nodes[i-1]));
-   const total=lengths.at(-1);phase=(phase-travel*dt+total)%total;
+   const total=lengths.at(-1),phase=((-distance%total)+total)%total;
    for(let i=0;i<count;i++){
      const d=(phase+i*total/count)%total;let j=1;while(lengths[j]<d)j++;const a=nodes[j-1],b=nodes[j],f=(d-lengths[j-1])/(lengths[j]-lengths[j-1]);
      const ang=Math.atan2(b.y-a.y,b.x-a.x),x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
@@ -145,10 +146,17 @@ function makeTrack(root,side,design={}){
      ghost.position.set(x+Math.sin(ang)*.050,y-Math.cos(ang)*.050,0);ghost.updateMatrix();pads.setMatrixAt(i,ghost.matrix)
    }
    links.instanceMatrix.needsUpdate=pads.instanceMatrix.needsUpdate=true;
-   wheels.forEach((w,i)=>{w.position.y=hubY+offsets[i];w.rotation.z-=travel*dt/radius;suspension[i].position.y=(.96+hubY+offsets[i])/2});
-   sprockets.forEach(w=>w.rotation.z-=travel*dt/.37);
+   wheels.forEach((w,i)=>{w.position.y=hubY+offsets[i];w.rotation.z=-distance/radius;suspension[i].position.y=(.96+hubY+offsets[i])/2});
+   sprockets.forEach(w=>w.rotation.z=-distance/.37);
  }
- return {group:g,xs:xs.map(x=>x*g.scale.x),side,offset,update};
+ const parts={links,pads,wheels,suspension,sprockets};
+ function update(dt,speed,offsets){travel+=dt*speed;applyPose(travel,offsets,parts)}
+ function bindCopy(copy){
+  const get=o=>copy.children[g.children.indexOf(o)];
+  const cloned={links:get(links),pads:get(pads),wheels:wheels.map(get),suspension:suspension.map(get),sprockets:sprockets.map(get)};
+  return (distance,offsets)=>applyPose(distance,offsets,cloned);
+ }
+ return {group:g,xs:xs.map(x=>x*g.scale.x),side,offset,update,bindCopy,get travel(){return travel}};
 }
 export function buildMachine(lite=false,id='atlas'){
  liteBuild=lite;

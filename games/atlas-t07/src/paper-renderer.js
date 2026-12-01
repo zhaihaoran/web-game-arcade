@@ -29,7 +29,7 @@ export function makePaperRenderer(){
    const steps=perspective?32:16,tile=land.span/steps,tex=src.width/steps;
    function patch(a,b,c,u,vv,flip){
     ctx.save();ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.clip();
-    const sign=flip?-1:1;ctx.transform(sign*(b[0]-a[0])/tex,sign*(b[1]-a[1])/tex,sign*(c[0]-a[0])/tex,sign*(c[1]-a[1])/tex,a[0],a[1]);ctx.drawImage(src,-u,-vv);ctx.restore()
+    const sign=flip?-1:1;ctx.transform(sign*(b[0]-a[0])/tex,sign*(b[1]-a[1])/tex,sign*(c[0]-a[0])/tex,sign*(c[1]-a[1])/tex,a[0],a[1]);const corner=flip?-tex:0;ctx.drawImage(src,u+corner,vv+corner,tex,tex,corner,corner,tex,tex);ctx.restore()
    }
    const verts=Array.from({length:steps+1},(_,j)=>Array.from({length:steps+1},(_,i)=>{const x=i*tile-land.extent,z=j*tile-land.extent;return visible(x,land.he(x,z),z)}));
    for(let j=0;j<steps;j++)for(let i=0;i<steps;i++){
@@ -69,7 +69,7 @@ export function makePaperRenderer(){
      const edge=pos.clone().addScaledVector(right,o.scale.x*.5),r=Math.abs(visible(edge.x,edge.y,edge.z)[0]-pt[0]);
      if(r>.1)faces.push([null,pt[2],o.material.color.getStyle(),o.material.opacity,pt,r]);return;
     }
-    if(!o.isMesh||o.material.map&&!o.material.vertexColors)return;
+    if(!o.isMesh||o.userData.fineTrackDetails||o.material.map&&!o.material.vertexColors)return;
     const center=o.getWorldPosition(v);if(drawRoot===fieldGroup&&Math.hypot(center.x-p.x,center.z-p.z)>(perspective?45:23))return;const tris=triangleData(o.geometry),instances=o.isInstancedMesh?o.count:1;
     for(let n=0;n<instances;n++){
      if(o.isInstancedMesh){o.getMatrixAt(n,inst);local.multiplyMatrices(o.matrixWorld,inst)}else local.copy(o.matrixWorld);

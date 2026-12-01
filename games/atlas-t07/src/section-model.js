@@ -188,6 +188,7 @@ export function buildSectionModel(machine,id){
  const bodyCut=sectionSkin(shell,-.22*machine.tracks[0].offset),towerCut=sectionSkin(turretShell,-.12*machine.tracks[0].offset);
  body.add(bodyCut);tower.add(towerCut);
  const cabin=makeCabin(machine);root.add(cabin.base);
+ const animateTracks=tracks.map((copy,i)=>machine.tracks[i].bindCopy(copy));
  const external=exteriorParts(machine,id).map(a=>{
   const node=a.node===machine.turret?tower:a.node===machine.slide?pipe:a.node===machine.tracks[0].group?tracks[1]:body;
   const p=a.p.clone();if(node===tracks[1])p.z=-p.z;
@@ -215,10 +216,12 @@ export function buildSectionModel(machine,id){
  guides.geometry.setAttribute('lineDistance',new T.BufferAttribute(guideLengths,1));guides.geometry.setAttribute('position',new T.BufferAttribute(guidePoints,3));root.add(guides);
  let previousMode,previousAmount;
  function pose(mode,amount){
-  if(mode===previousMode&&amount===previousAmount)return;previousMode=mode;previousAmount=amount;
-  const exploded=mode==='exploded',cut=mode==='cut',v=exploded?amount:0;
+  if(mode===previousMode&&amount===previousAmount)return;
+  if(previousMode==='motion'){root.rotation.set(0,0,0);animateTracks.forEach((apply,i)=>apply(0,machine.tracks[i].xs.map(()=>0)))}
+  previousMode=mode;previousAmount=amount;
+  const exploded=mode==='exploded',cut=mode==='cut'||mode==='motion',v=exploded?amount:0;
   shell.visible=!cut;bodyCut.visible=cut;turretShell.visible=!cut;towerCut.visible=cut;
-  tracks[1].visible=!cut;cabin.base.visible=mode!=='outside';guides.visible=v>.03;
+  tracks[1].visible=!cut||mode==='motion';cabin.base.visible=mode!=='outside';guides.visible=v>.03;
   body.position.set(-2.40*v,1.95*v,-.72*v);tower.position.set(machine.turret.position.x+2.10*v,machine.turretY+3.85*v,-.20*v);
   lookout.visible=mode!=='outside';lookout.position.set(.08+.44*v,-.72*v,.03+1.02*v);
   tracks.forEach((t,i)=>{t.position.z=machine.tracks[i].side*(machine.tracks[i].offset+1.80*v);t.position.x=(i?.30:-.84)*v});
@@ -241,5 +244,9 @@ export function buildSectionModel(machine,id){
  function highlight(num){
   for(const part of sections)part.mesh.material.emissive.setHex(part.num===num?0x4e361b:0);
  }
- return {root,pose,highlight,parts:{outside:external,cut:sections,exploded}};
+ function playback(sample){
+  root.rotation.set(sample.roll,0,sample.pitch,'YZX');
+  animateTracks.forEach((apply,k)=>apply(sample.travel[k],sample.offsets[k]));root.updateMatrixWorld(true);
+ }
+ return {root,pose,highlight,playback,parts:{outside:external,cut:sections,exploded}};
 }

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {bump,bumpHeight} from './suspension.js';
 
 export const LIMIT=32;
 const extent=48,span=extent*2;
@@ -12,7 +13,7 @@ const terrainModes={
 function seeded(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 export function elevation(type,x,z){
  const s=Math.sin,c=Math.cos;
- if(type==='city')return 0;
+ if(type==='city')return bumpHeight(x,z);
  const mound=(cx,cz,rx,rz)=>{const r=(x-cx)**2/(rx*rx)+(z-cz)**2/(rz*rz);return Math.max(0,1-r)**2};
  if(type==='dune')return 3.8*mound(12,16,15,9)+2.4*mound(-19,-19,11,14)+.94*s(x*.30+z*.12+.68*s(z*.16))+.31*s(x*.57+z*.24+.85*s(z*.15))+.32*c(z*.17);
  if(type==='basalt')return 3.2*mound(-17,15,12,13)+2*mound(22,-18,12,10)+.44*s(x*.31+z*.1)*c(z*.27)+.29*s(x*.53-z*.28)+.12*c(x*.81+z*.39)+.43*s(z*.095);
@@ -35,6 +36,11 @@ function drawStreets(ctx,step){
    rect(x-2.36+k*.87,z+side*3.65-.36,.30,.72,'#eee8d3');
   }
  }
+ // Inlaid stone patch and approach markings at the measured wheel path.
+ rect(bump.x-bump.rx,bump.z-bump.rz,2*bump.rx,2*bump.rz,'#b7a890');
+ for(let i=0;i<5;i++)rect(-1.10+i*.5,.30,.075,1.66,'#877b69');
+ for(const x of [-3.4,3.1])rect(x,.33,.23,1.64,'#ead9ab');
+ rect(3.15,3.15,9.7,9.7,'#ccc5ac');
  ctx.restore();
 }
 function makeChart(type){

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {buildSectionModel} from './section-model.js';
+import {setupMotionView} from './motion-view.js';
 import {makeCallouts} from './callouts.js';
 
 export function setupInspector(renderer,returnStage,onReturn){
@@ -14,11 +15,14 @@ export function setupInspector(renderer,returnStage,onReturn){
  const cache=new WeakMap(),pointers=new Map(),vector=new T.Vector3(),matrix=new T.Matrix4();
  let pinSet,model,mode='cut',selected='08',focused=false,azimuth=1.31,elevation=.31,zoom=1,amount=.82,target=.82,frame=0,last=0,size=[0,0];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let vehicle,vehicleId,vehicleName,record;
+ const motion=setupMotionView(invalidate,k=>{azimuth=k?1.55:-1.55;elevation=.18;zoom=1;invalidate()});
+ const subject=new T.Group();scene.add(subject);subject.add(motion.road);
  const pins=makeCallouts(el('section-pins'),select);
  function invalidate(){if(!frame&&dialog.open&&!document.hidden)frame=requestAnimationFrame(render)}
  function select(num){
   const part=model.parts[mode].find(p=>p.num===num);if(!part)return;
-  selected=num;model.highlight(num);
+  selected=num;model.highlight(num);el('wheel-inspect').hidden=num!=='02'&&num!=='03';
   const next=focused?part:model.parts[mode];
   if(pinSet!==next){pins.set(focused?[part]:model.parts[mode]);pinSet=next}
   pins.select(num);
@@ -29,9 +33,12 @@ export function setupInspector(renderer,returnStage,onReturn){
  }
  function setMode(next,num){
   mode=next;focused=false;
+  const running=mode==='motion';motion.road.visible=running;dialog.classList.toggle('motion-mode',running);
+  el('motion-tools').hidden=!running;el('motion-panel').hidden=!running;el('section-pins').hidden=running;
   for(const b of dialog.querySelectorAll('[data-section]'))b.setAttribute('aria-pressed',String(b.dataset.section===mode));
   el('spread-row').hidden=mode!=='exploded';el('section-key').hidden=mode!=='cut';
   if(mode==='exploded'){target=+el('spread').value/100;amount=reduced.matches?target:0}
+  if(running){motion.init(vehicle,vehicleId,vehicleName,record,true);invalidate();return}
   const parts=model.parts[mode];list.replaceChildren();
   for(const p of parts){
    const b=document.createElement('button'),n=document.createElement('span');n.textContent=p.num;
@@ -40,13 +47,15 @@ export function setupInspector(renderer,returnStage,onReturn){
   select(parts.some(p=>p.num===num)?num:parts[0].num);
  }
  function home(){
+  if(mode==='motion'){azimuth=motion.side?1.55:-1.55;elevation=.18;zoom=1;invalidate();return}
   if(focused){focused=false;select(selected)}
   azimuth=mode==='exploded'?1.84:1.32;elevation=mode==='exploded'?.44:.30;zoom=1;invalidate();
  }
- function open(machine,id,name,next='cut',num){
+ function open(machine,id,name,next='cut',num,replay){
+  vehicle=machine;vehicleId=id;vehicleName=name;record=replay;
   let nextModel=cache.get(machine);
   if(!nextModel){nextModel=buildSectionModel(machine,id);cache.set(machine,nextModel)}
-  if(model)scene.remove(model.root);model=nextModel;scene.add(model.root);
+  if(model)subject.remove(model.root);model=nextModel;subject.add(model.root);
   el('section-vehicle').textContent=name;
   dialog.showModal();stage.prepend(renderer.domElement);size=[0,0];last=0;
   setMode(next,num);home();invalidate();
@@ -60,7 +69,9 @@ export function setupInspector(renderer,returnStage,onReturn){
    amount=reduced.matches?target:T.MathUtils.damp(amount,target,11,dt);
    if(Math.abs(amount-target)<.002)amount=target;
   }
-  last=now;model.pose(mode,amount);
+  model.pose(mode,amount);
+  if(mode==='motion')motion.draw(last?Math.min(.12,(now-last)/1000):0,model);
+  last=now;
   camera.position.set(20*Math.cos(azimuth)*Math.cos(elevation),20*Math.sin(elevation),20*Math.sin(azimuth)*Math.cos(elevation));
   camera.lookAt(0,0,0);camera.updateMatrixWorld();
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
@@ -74,14 +85,19 @@ export function setupInspector(renderer,returnStage,onReturn){
   });
   const ratio=w/h,half=Math.max((x1-x0)/(ratio*(w>610?1.53:1.63)),(y1-y0)/(mode==='exploded'?1.74:1.56))/zoom;
   let cx=(x0+x1)/2,cy=(y0+y1)/2,span=half;
+  if(mode==='motion'){
+   vector.set(0,.90,0).applyMatrix4(camera.matrixWorldInverse);cx=vector.x;cy=vector.y;
+   span=Math.max(1.48,(vehicle.tracks[0].group.scale.x*3.6)/ratio)/zoom;
+  }
   if(focused){
    const part=model.parts[mode].find(p=>p.num===selected);
    vector.copy(part.p).applyMatrix4(part.node.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
    cx=vector.x;cy=vector.y;span=Math.min(half,Math.max(.76,1.32/ratio)/zoom);
   }
   camera.left=cx-span*ratio;camera.right=cx+span*ratio;camera.bottom=cy-span;camera.top=cy+span;camera.updateProjectionMatrix();
-  if(renderer.isPaper)renderer.drawModel(camera,model.root);else renderer.render(scene,camera);
-  pins.draw(camera,w,h,true);
+  if(renderer.isPaper)renderer.drawModel(camera,subject);else renderer.render(scene,camera);
+  if(mode!=='motion')pins.draw(camera,w,h,true);
+  if(mode==='motion'&&motion.playing)invalidate();
   if(mode==='exploded'&&amount!==target)invalidate();
  }
  function changeZoom(factor){zoom=T.MathUtils.clamp(zoom*factor,.65,2.4);invalidate()}
@@ -103,6 +119,7 @@ export function setupInspector(renderer,returnStage,onReturn){
   if(!deltas[e.key])return;e.preventDefault();const [dx,dy]=deltas[e.key];azimuth+=dx;elevation=T.MathUtils.clamp(elevation+dy,-.32,1.47);invalidate();
  });
  el('part-focus').onclick=()=>{focused=!focused;zoom=1;select(selected);if(!focused)home()};
+ el('wheel-inspect').onclick=()=>{setMode('motion');home()};
  el('section-home').onclick=home;el('section-in').onclick=()=>changeZoom(1.18);el('section-out').onclick=()=>changeZoom(1/1.18);
  for(const b of dialog.querySelectorAll('[data-section]'))b.onclick=()=>{if(mode!==b.dataset.section){setMode(b.dataset.section,selected);home()}};
  el('spread').oninput=e=>{target=+e.target.value/100;el('spread-value').textContent=e.target.value+'%';invalidate()};
