@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f1df">
+<title>飞猫中队 · Sky Paws</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=3">
+<script defer src="world.js?v=3"></script><script defer src="fleet.js?v=3"></script><script defer src="art.js?v=3"></script><script defer src="flight.js?v=3"></script><script defer src="render.js?v=3"></script><script defer src="app.js?v=3"></script>
+</head>
+<body>
+<header class="mast"><div class="mast-inner">
+<button class="brand plain" id="brand" aria-label="飞猫中队作战大厅"><canvas id="mark" width="104" height="84" aria-hidden="true"></canvas><span><strong>飞猫中队</strong><small>SKY PAWS</small></span></button>
+<nav aria-label="主导航"><button id="lobbyNav" class="navlink active">作战大厅</button><button id="hangarNav" class="navlink">战机机库</button><button id="guideNav" class="navlink">飞行手册</button><span class="divider"></span><button type="button" class="sound" id="sound" aria-label="关闭音效"><span class="speaker" aria-hidden="true">◖</span><span id="soundLabel">音效开</span></button></nav>
+</div></header>
+<main id="lobby" class="container">
+<section class="hero" aria-labelledby="title">
+  <div class="poster" role="img" aria-label="戴着护目镜的飞行猫驾驶红色螺旋桨飞机掠过海岛"></div>
+  <div class="hero-paper"></div>
+  <div class="hero-copy"><div class="ticket"><i></i> 纵向射击街机 <i></i></div>
+  <h1 id="title">云海<span>大冒险！</span></h1>
+  <p>驾驶你的战机，穿越五片空域，<br>挑战盘踞云海的五位怪咖首领。</p>
+  <button class="action red" id="launch"><b aria-hidden="true">▶</b> 准备出击</button></div>
+</section>
+<section id="routes" aria-labelledby="routeTitle">
+  <div class="section-head"><div class="section-heading"><i class="flag-icon" aria-hidden="true"></i><h2 id="routeTitle">选择航区</h2></div><span class="progress"><span class="tiny-star">★</span> <b id="progress">0 / 5</b> 已通关</span></div>
+  <div class="routes" id="routeCards"></div>
+</section>
+<div class="footstrip"><div><span class="keys">W A S D</span><span>移动</span><span class="dot">·</span><span class="keys">ESC</span><span>暂停</span><span class="dot">·</span><span class="keys">SPACE</span><span>星爆大招</span></div><button class="text-button" id="guideFoot">查看飞行手册 <b>↗</b></button></div>
+</main>
+<main id="hangar" class="container hangar" hidden aria-labelledby="hangarTitle">
+  <div class="hangar-head"><div><div class="eyebrow">SKY PAWS · HANGAR</div><h1 id="hangarTitle">战机机库</h1></div><div class="wallet"><span aria-hidden="true">⚙</span> 零件 <b id="wallet">20</b></div></div>
+  <fieldset class="fleet-picker"><legend>选择出击战机</legend><div id="fleetCards" class="fleet-cards"></div></fieldset>
+  <section class="workbench"><div class="bench-title"><div><div class="eyebrow">永久改装</div><h2 id="benchPlane"></h2></div><button class="action red" id="hangarFly">准备出击 ▶</button></div>
+    <div class="mod-grid" id="modList"></div>
+    <div class="bench-foot"><p>每击落 3 架小怪赚 1 个零件，击败首领另奖 12–24 个。零件全队共用，改装只作用于当前战机。</p><p id="garageMessage" role="status"></p></div>
+  </section>
+</main>
+<main id="sortie" class="sortie" hidden>
+  <aside class="console left-console"><div class="console-kicker">FLIGHT LOG</div><h2 id="flightStage"></h2><div class="small-label" id="flightNum"></div><canvas id="briefArt" width="400" height="208" aria-hidden="true"></canvas><h3 id="flightBoss"></h3><p id="flightHint"></p><button class="text-button" id="midGuide">飞行手册 ↗</button></aside>
+  <section class="cabinet" aria-label="飞行战斗区"><div class="flight-hud"><div><small>得分</small><b id="score">000000</b></div><span class="message" id="notice" role="status"></span><div class="rhud"><span id="hp" aria-label="机身耐久"></span><button id="pause" aria-label="暂停游戏" title="暂停 (Esc)">Ⅱ</button></div></div>
+    <div class="screen" id="screen"><canvas id="field" width="630" height="930" tabindex="0" aria-label="战场，方向键或拖动移动，自动开火"></canvas>
+    <div class="wave-badge" id="waveBadge"></div><div id="bossMeter" class="boss-meter" hidden><div><b id="bossName"></b><span>首领</span></div><i><em id="bossFill"></em></i></div>
+    <button id="burst" class="burst-orb" type="button" aria-label="释放星爆"><span class="orb-core" aria-hidden="true"><i></i></span></button>
+    </div>
+  </section>
+  <aside class="console right-console"><div class="console-kicker">LOADOUT</div><h2 id="sortiePlane">机载装备</h2><div class="readouts"><span>主武器<b id="gun"></b></span><span>局内火力<b id="power"></b></span><span>护盾<b id="shield"></b></span></div><p class="pilot-note">方向键或 WASD 移动，自动开火。也可在战场上按住拖动。</p></aside>
+</main>
+<dialog id="dialog"><form method="dialog" class="dialog-shell" id="dialogShell"><button class="close" type="button" id="close" aria-label="关闭">×</button><div id="dialogContent"></div></form></dialog>
+</body></html>
