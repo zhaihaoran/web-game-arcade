@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {setupCommandBar} from './command-bar.js';
+import {drawOverview} from './overview.js';
 import {displayFleet,setupComparison} from './comparison.js';
 import {setupNight} from './night.js';
 import {setupCourse} from './course.js';
@@ -61,30 +63,32 @@ const trackMaterial=new T.LineBasicMaterial({color:0x656746,transparent:true,opa
 const traces=prints.map(()=>{const o=new T.Line(new T.BufferGeometry(),trackMaterial);tracksGroup.add(o);return o});
 const controls={az:-1.05,el:.46,zoom:1,view:'iso'};
 const drivingScreen=el('driving-screen'),drawing=stage.closest('.drawing'),drawingHome=drawing.parentNode,drawingNext=drawing.nextElementSibling;
+const overviewInk=el('overview-ink'),terrainNames={ridge:'丘陵',dune:'沙丘',basalt:'砾原',city:'城市'};
+const commands=setupCommandBar(drawing.querySelector('.command-bar'),()=>{keys.clear();lastMap=-1;invalidate()});
 let screenScroll=null;
 const keys=new Set(),pressedPointers=new Map(),frameSize={w:1,h:1,span:8};let pinchDistance=0,dragged=false,lastTap={t:0,x:0,y:0},lastUI=0,lastMap=0;
 const clamp=T.MathUtils.clamp,wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
 const active=(selector,key,value)=>document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===value)));
 const touchCapable=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-const modes={iso:[-1.05,.46,'ISO / 01'],side:[-Math.PI/2,.12,'SIDE / 02'],top:[-Math.PI/2,1.56,'PLAN / 03']};
+const modes={iso:[-1.05,.46],side:[-Math.PI/2,.12],top:[-Math.PI/2,1.56]};
 function setView(view){
  invalidate();
- const seat=view==='seat';controls.view=view;camera=seat?seatCamera:drawingCamera;horizon.visible=seat;document.querySelector('.drawing').classList.toggle('in-seat',seat);el('cockpit').hidden=!seat;syncDriveControls();
- if(!seat)[controls.az,controls.el]=modes[view];active('[data-view]','view',view);el('view-code').textContent=seat?'CAB / 04':modes[view][2];
- el('view-hint').textContent=seat?(touchCapable?'拖动调整方向和俯仰 · 点按钮开炮':'拖动旋转炮塔和调整俯仰 · F 开炮'):touchCapable?'单指旋转 · 双指缩放 · 双击地面设定航点':'拖动旋转 · 滚轮缩放 · 双击地面设定航点';
- scene.fog.near=seat?26:25.5;scene.fog.far=seat?85:44;
+ const seat=view==='seat',overview=view==='overview';controls.view=view;camera=seat?seatCamera:drawingCamera;
+ drawing.classList.toggle('in-seat',seat);drawing.classList.toggle('in-overview',overview);
+ horizon.visible=seat;el('cockpit').hidden=!seat;overviewInk.hidden=el('overview-title').hidden=!overview;syncDriveControls();
+ if(modes[view])[controls.az,controls.el]=modes[view];
+ active('[data-view]','view',view);el('view-code').textContent={iso:'等轴',side:'侧视',top:'俯视',seat:'第一人称',overview:'全局视角'}[view];
+ el('view-hint').textContent=overview?'点击场地设置航点':seat?(touchCapable?'拖动调整方向和俯仰 · 点按钮开炮':'拖动旋转炮塔和调整俯仰 · F 开炮'):touchCapable?'单指旋转 · 双指缩放 · 双击地面设定航点':'拖动旋转 · 滚轮缩放 · 双击地面设定航点';
+ scene.fog.near=overview?110:seat?26:25.5;scene.fog.far=overview?150:seat?85:44;
 }
 function syncDriveControls(){
- const expanded=drivingScreen.open;
- document.querySelector('.touchpad').hidden=!(touchCapable&&(drive==='manual'||expanded));
- el('quick-fire').hidden=!(controls.view==='seat'||expanded);
- el('drive-strip').hidden=!expanded;
- el('screen-drive').textContent=drive==='auto'?'切到手动':'恢复巡航';
- el('screen-pause').textContent=paused?'继续':'暂停';
+ document.querySelector('.touchpad').hidden=!(touchCapable&&drive==='manual');
+ el('quick-fire').hidden=!(touchCapable&&(drive==='manual'||controls.view==='seat')&&controls.view!=='overview');
+ el('drive-state').textContent=drive==='auto'?'自动巡航':'手动驾驶';
 }
 function syncScreen(){
  const expanded=drivingScreen.open,button=el('expand-drive');
- button.setAttribute('aria-expanded',String(expanded));button.querySelector('span').textContent=expanded?'返回图纸':'放大驾驶';
+ button.setAttribute('aria-expanded',String(expanded));button.setAttribute('aria-label',expanded?'退出放大驾驶':'放大驾驶');button.title=button.getAttribute('aria-label');
  button.querySelector('use').setAttribute('href',expanded?'#icon-contract':'#icon-expand');
  document.documentElement.classList.toggle('drive-expanded',expanded);
  syncDriveControls();resize();
@@ -100,8 +104,7 @@ drivingScreen.addEventListener('close',()=>{
  if(screenScroll)window.scrollTo(screenScroll.left,screenScroll.top);
  screenScroll=null;
 });
-el('screen-drive').onclick=()=>setDrive(drive==='auto'?'manual':'auto');
-el('screen-pause').onclick=()=>setPause(!paused);
+
 function setDrive(mode){invalidate();drive=mode;keys.clear();active('[data-drive]','drive',mode);syncDriveControls();if(mode==='auto'&&target)setTarget(target,false)}
 function setPause(value){invalidate();paused=value;el('pause').querySelector('use').setAttribute('href',value?'#icon-play':'#icon-pause');el('pause').querySelector('span').textContent=value?'继续':'暂停';el('pause').setAttribute('aria-pressed',String(value));syncDriveControls()}
 function setTarget(t,advance=true){
@@ -125,7 +128,7 @@ function choosePoint(t){drive='auto';keys.clear();active('[data-drive]','drive',
 function setTerrain(mode){
  if(mode!==terrain){survey.leave();night.leave();course.stop();recorder.reset()}
  if(land){effects.clear();scene.remove(field.group);field.dispose();scene.remove(land.group);land.dispose()}
- const previousTerrain=terrain;terrain=mode;land=makeLand(mode);scene.add(land.group);field=makeField(land,mode);scene.add(field.group);navigation=buildNavigation(land,field.obstacles);active('[data-terrain]','terrain',mode);land.setContours(el('layer-contour').checked);prints.forEach(arr=>arr.length=0);lastPrint=null;
+ const previousTerrain=terrain;terrain=mode;el('terrain-name').textContent=terrainNames[mode];land=makeLand(mode);scene.add(land.group);field=makeField(land,mode);scene.add(field.group);navigation=buildNavigation(land,field.obstacles);active('[data-terrain]','terrain',mode);land.setContours(el('layer-contour').checked);prints.forEach(arr=>arr.length=0);lastPrint=null;
  traces.forEach(l=>{l.geometry.dispose();l.geometry=new T.BufferGeometry()});
  if(field.obstacles.some(o=>obstacleDistance(o,p.x,p.z)<2.8)){
   p.x=-8;p.z=1.6;p.a=-.09;p.speed=p.turn=0;
@@ -182,7 +185,7 @@ function revealCityVehicle(){
  const distance=sight.direction.length();sight.direction.normalize();
  for(const b of field.buildings){
   const mat=b.object.children[0].material;
-  const fade=camera!==seatCamera&&sight.intersectBox(b.bounds,sightHit)&&sightHit.distanceTo(sight.origin)<distance;
+  const fade=camera!==seatCamera&&controls.view!=='overview'&&sight.intersectBox(b.bounds,sightHit)&&sightHit.distanceTo(sight.origin)<distance;
   if(Boolean(fade)!==mat.transparent){mat.transparent=Boolean(fade);mat.depthWrite=!fade;mat.opacity=fade?.19:1;mat.needsUpdate=true}
  }
 }
@@ -202,26 +205,33 @@ function cameraUpdate(){
    reticle.style.left=(50+cursor.x*50)+'%';reticle.style.top=(50-cursor.y*50)+'%';
    el('visor-heading').textContent=String(Math.round((90+p.a*180/Math.PI+turretDeg+360)%360)%360).padStart(3,'0')+'°';return;
  }
- const {w,h}=frameSize,span=Math.max(7.15,12.4/(w/h))/controls.zoom;frameSize.span=span;
+ const {w,h}=frameSize,overview=controls.view==='overview';
+ const span=overview?(land.span+6)*Math.max(1,h/w):Math.max(7.15,12.4/(w/h))/controls.zoom;frameSize.span=span;
  camera.left=-span*w/h/2;camera.right=-camera.left;camera.top=span/2;camera.bottom=-span/2;
- const a=controls.az+p.a,focus=coordinate(.47,0),y=machine.root.position.y+(w<550?1.32:1.35),distance=24;
- camera.position.set(focus.x+Math.cos(a)*Math.cos(controls.el)*distance,y+Math.sin(controls.el)*distance,focus.z+Math.sin(a)*Math.cos(controls.el)*distance);
- camera.lookAt(focus.x,y,focus.z);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ if(overview){
+  camera.up.set(0,0,-1);camera.position.set(0,78,0);camera.lookAt(0,0,0);
+ }else{
+  camera.up.set(0,1,0);
+  const a=controls.az+p.a,focus=coordinate(.47,0),y=machine.root.position.y+(w<550?1.32:1.35),distance=24;
+  camera.position.set(focus.x+Math.cos(a)*Math.cos(controls.el)*distance,y+Math.sin(controls.el)*distance,focus.z+Math.sin(a)*Math.cos(controls.el)*distance);
+  camera.lookAt(focus.x,y,focus.z);
+ }
+ camera.updateProjectionMatrix();camera.updateMatrixWorld();
  const north3=new T.Vector3(0,0,-1).applyQuaternion(camera.quaternion.clone().invert());
  const compassAngle=Math.atan2(north3.x,north3.y)*180/Math.PI;el('needle').setAttribute('transform','rotate('+compassAngle+' 24 24)');
- const max=w<550?32:61,metres=max*span/h>=2?2:max*span/h>=1?1:.5;
+ const max=w<550?32:61,metres=overview?10:max*span/h>=2?2:max*span/h>=1?1:.5;
  el('scale-ruler').style.width=(metres*h/span)+'px';el('scale-text').textContent=metres+' m';
 }
 const inspector=setupInspector(renderer,stage,()=>{previousFrame=null;keys.clear();resize();invalidate()});
 function openSection(mode='cut',num,record){
- keys.clear();pressedPointers.clear();previousFrame=null;el('layer-panel').hidden=true;el('layers').setAttribute('aria-expanded','false');
+ keys.clear();pressedPointers.clear();previousFrame=null;commands.close();
  const clip=record||clips.get(modelId)||(survey.record?.id===modelId?survey.record:null);
  const id=record?.id||modelId;
  if(!fleet.has(id))fleet.set(id,buildMachine(Boolean(renderer.isPaper),id));
  inspector.open(fleet.get(id),id,record?.name||el('model-title').textContent,mode,num,clip);
 }
 function drawScene(view,force){
- if(renderer.isPaper)renderer.draw(scene,view,machine,land,{p,route,cursor,target,showRoute:nodes.visible,showContours:el('layer-contour').checked,field,effects,night,ghost:course.ghostRoot,force});
+ if(renderer.isPaper)renderer.draw(scene,view,machine,land,{p,route,cursor,target,showRoute:nodes.visible,showContours:el('layer-contour').checked,field,effects,night,overview:view===drawingCamera&&controls.view==='overview',ghost:course.ghostRoot,force});
  else renderer.render(scene,view);
 }
 function photograph(index){
@@ -261,7 +271,7 @@ const night=setupNight(scene,sun,ambient,()=>({field,land,horizon}),{
   if(!priorNightView)return;
   const v=priorNightView;priorNightView=null;controls.zoom=v.zoom;
   setView(v.view==='orbit'?'iso':v.view);
-  if(v.view==='orbit'){Object.assign(controls,{view:v.view,az:v.az,el:v.el});active('[data-view]','view','orbit');el('view-code').textContent='ORBIT / 3D'}
+  if(v.view==='orbit'){Object.assign(controls,{view:v.view,az:v.az,el:v.el});active('[data-view]','view','orbit');el('view-code').textContent='自由环绕'}
   setAim(v.yaw,v.tilt);
  },
  prepare:()=>{survey.leave();course.stop();if(terrain!=='city')setTerrain('city')},
@@ -297,11 +307,11 @@ const garage=setupGarage(id=>{
 },invalidate,id=>compare.open(id),()=>course.active);
 garage.addEventListener('close',()=>keys.clear());
 function annotations(){
- const show=el('layer-parts').checked&&camera!==seatCamera;el('annotations').hidden=!show;
+ const show=el('layer-parts').checked&&camera!==seatCamera&&controls.view!=='overview';el('annotations').hidden=!show;
  if(show)callouts.draw(camera,frameSize.w,frameSize.h,false);
 }
 el('open-section').onclick=()=>openSection();
-el('layer-explode').onclick=()=>openSection('exploded');
+el('open-compare').onclick=()=>compare.open();
 function canvasSize(canvas){
  const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=Math.min(devicePixelRatio||1,2);
  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
@@ -309,6 +319,7 @@ function canvasSize(canvas){
 }
 let mapRect={};
 function drawMap(){
+ if(!map.clientWidth)return;
  const {ctx,w,h}=canvasSize(map),units=Math.max(.17,(Math.abs(p.x-target.x)+14)/w,(Math.abs(p.z-target.z)+14)/h),ww=w*units,hh=h*units;
  const cx=(p.x+target.x)/2,cz=(p.z+target.z)/2;
  mapRect={ww,hh,cx,cz};ctx.imageSmoothingQuality='high';ctx.fillStyle='#dedfcf';ctx.fillRect(0,0,w,h);
@@ -349,12 +360,13 @@ function drawEjection(){
   ctx.fillRect(-3.2,-5.8,6.4,11.6);ctx.fillRect(-3.8,4.4,7.6,2);ctx.fillStyle='#67533a';ctx.beginPath();ctx.ellipse(0,-5.8,3.2,1.1,0,0,Math.PI*2);ctx.fill();ctx.restore()}
 }
 function drawProfile(){
+ if(!profile.clientWidth)return;
  const {ctx,w,h}=canvasSize(profile);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#c7cab8';ctx.lineWidth=.7;ctx.beginPath();
  for(let i=0;i<=5;i++){ctx.moveTo(i*w/5,0);ctx.lineTo(i*w/5,h)}for(let j=1;j<=3;j++){ctx.moveTo(0,j*h/4);ctx.lineTo(w,j*h/4)}ctx.stroke();
  const ys=Array.from({length:73},(_,i)=>h*(.52-heightAt(i/72*20,0)/5.2*.88));ctx.beginPath();ys.forEach((v,i)=>i?ctx.lineTo(w*i/72,v):ctx.moveTo(0,v));ctx.strokeStyle='#8a5e36';ctx.lineWidth=1.5;ctx.stroke();ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fillStyle='#a4935c35';ctx.fill();ctx.beginPath();ctx.arc(2,ys[0],2.7,0,Math.PI*2);ctx.fillStyle='#b45529';ctx.fill();
 }
 function telemetry(){
- const deg=180/Math.PI,clock=Math.floor(sim);el('speed').textContent=(Math.abs(paused?0:p.speed)*3.6).toFixed(1);el('live-speed').textContent=el('speed').textContent+' km/h';el('odo').textContent=odo.toFixed(1);el('heading').textContent=String(Math.round((90+p.a*deg+360)%360)%360).padStart(3,'0');
+ const deg=180/Math.PI,clock=Math.floor(sim);el('speed').textContent=(Math.abs(paused?0:p.speed)*3.6).toFixed(1);el('odo').textContent=odo.toFixed(1);el('heading').textContent=String(Math.round((90+p.a*deg+360)%360)%360).padStart(3,'0');
  el('clock').textContent=String(Math.floor(clock/60)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0');el('pitch').textContent=(p.pitch*deg).toFixed(1);
  el('distance').textContent=Math.hypot(target.x-p.x,target.z-p.z).toFixed(1)+' m';drawProfile();
 }
@@ -362,8 +374,6 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.data
 document.querySelectorAll('[data-drive]').forEach(b=>b.onclick=()=>setDrive(b.dataset.drive));
 document.querySelectorAll('[data-terrain]').forEach(b=>b.onclick=()=>{if(b.dataset.terrain!==terrain)setTerrain(b.dataset.terrain)});
 el('recenter').onclick=()=>{controls.zoom=1;setView('iso')};el('pause').onclick=()=>setPause(!paused);el('next').onclick=next;
-el('layers').onclick=()=>{const panel=el('layer-panel');panel.hidden=!panel.hidden;el('layers').setAttribute('aria-expanded',String(!panel.hidden))};
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.viewbar')){el('layer-panel').hidden=true;el('layers').setAttribute('aria-expanded','false')}});
 el('layer-panel').addEventListener('change',invalidate);
 el('layer-route').onchange=e=>{nodes.visible=e.target.checked;lastMap=-1};el('layer-contour').onchange=e=>{land.setContours(e.target.checked);lastMap=-1};
 el('angle').oninput=e=>setAim(turretDeg,+e.target.value);
@@ -371,34 +381,35 @@ el('traverse').oninput=e=>setAim(+e.target.value,barrelDeg);
 el('fire').onclick=el('quick-fire').onclick=fire;
 const guide=el('guide');guide.addEventListener('close',invalidate);el('help').onclick=()=>guide.showModal();el('close-guide').onclick=()=>guide.close();guide.onclick=e=>{if(e.target===guide){const r=guide.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)guide.close()}};
 map.onclick=e=>{const r=map.getBoundingClientRect(),t={x:mapRect.cx+((e.clientX-r.left)/r.width-.5)*mapRect.ww,z:mapRect.cz+((e.clientY-r.top)/r.height-.5)*mapRect.hh};choosePoint(t)};
-const raycaster=new T.Raycaster();function groundPick(clientX,clientY){const r=stage.getBoundingClientRect();raycaster.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);const hit=raycaster.intersectObject(land.ground,false)[0];if(hit)choosePoint(hit.point)}
+const raycaster=new T.Raycaster();function groundPick(clientX,clientY){const r=stage.getBoundingClientRect();raycaster.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);const hit=raycaster.intersectObject(land.ground,false)[0];if(hit&&(controls.view!=='overview'||Math.max(Math.abs(hit.point.x),Math.abs(hit.point.z))<=LIMIT))choosePoint(hit.point)}
 function pinch(){const [a,b]=pressedPointers.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0}
 stage.onpointerdown=e=>{if(e.button!==0)return;stage.focus({preventScroll:true});if(!pressedPointers.size){dragged=false;controls.dragYaw=turretDeg;controls.dragPitch=barrelDeg}pressedPointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});stage.setPointerCapture(e.pointerId);if(pressedPointers.size===2){pinchDistance=pinch();dragged=true}};
 stage.onpointermove=e=>{
  const prev=pressedPointers.get(e.pointerId);if(!prev)return;
  const dx=e.clientX-prev.x,dy=e.clientY-prev.y;prev.x=e.clientX;prev.y=e.clientY;
+ if(controls.view==='overview'){if(Math.hypot(prev.x-prev.sx,prev.y-prev.sy)>4)dragged=true;return}
  if(pressedPointers.size===2){invalidate();const now=pinch();if(pinchDistance>0)controls.zoom=clamp(controls.zoom*now/pinchDistance,.55,1.85);pinchDistance=now;return}
  if(Math.hypot(prev.x-prev.sx,prev.y-prev.sy)>3)dragged=true;if(!dragged)return;
  if(camera===seatCamera){
    controls.dragYaw=(controls.dragYaw??turretDeg)+dx*.34;controls.dragPitch=(controls.dragPitch??barrelDeg)-dy*.20;
    controls.dragPitch=clamp(controls.dragPitch,-12,30);setAim(controls.dragYaw,controls.dragPitch);return;
  }
- invalidate();controls.az+=dx*.009;controls.el=clamp(controls.el+dy*.007,.10,1.56);controls.view='orbit';active('[data-view]','view','orbit');el('view-code').textContent='ORBIT / 3D'
+ invalidate();controls.az+=dx*.009;controls.el=clamp(controls.el+dy*.007,.10,1.56);controls.view='orbit';active('[data-view]','view','orbit');el('view-code').textContent='自由环绕'
 };
-stage.onpointerup=e=>{if(!pressedPointers.has(e.pointerId))return;pressedPointers.delete(e.pointerId);if(!dragged){const t=performance.now();if(camera!==seatCamera&&t-lastTap.t<340&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<18){groundPick(e.clientX,e.clientY);lastTap.t=0}else lastTap={t,x:e.clientX,y:e.clientY}}};
+stage.onpointerup=e=>{if(!pressedPointers.has(e.pointerId))return;pressedPointers.delete(e.pointerId);if(!dragged){if(controls.view==='overview'){groundPick(e.clientX,e.clientY);return}const t=performance.now();if(camera!==seatCamera&&t-lastTap.t<340&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<18){groundPick(e.clientX,e.clientY);lastTap.t=0}else lastTap={t,x:e.clientX,y:e.clientY}}};
 stage.onpointercancel=e=>pressedPointers.delete(e.pointerId);
-stage.addEventListener('wheel',e=>{invalidate();e.preventDefault();controls.zoom=clamp(controls.zoom*Math.exp(-e.deltaY*.0014),.55,1.85)},{passive:false});
+stage.addEventListener('wheel',e=>{if(controls.view==='overview')return;invalidate();e.preventDefault();controls.zoom=clamp(controls.zoom*Math.exp(-e.deltaY*.0014),.55,1.85)},{passive:false});
 const keyMap={w:'w',s:'s',a:'a',d:'d',arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
 function beginDrive(k){if(drive!=='manual')setDrive('manual');if(paused)setPause(false);keys.add(k)}
 window.addEventListener('keydown',e=>{
- if(survey.dialogOpen||night.modal||course.modal||compare.active||inspector.active||garage.open||guide.open||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('textarea,select'))return;
+ if(commands.isOpen||survey.dialogOpen||night.modal||course.modal||compare.active||inspector.active||garage.open||guide.open||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('textarea,select'))return;
  if(e.target.matches('input')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Home','End'].includes(e.key))return;
  const k=e.key.toLowerCase();
  if(k==='f'){e.preventDefault();if(!e.repeat)fire();return}
  if(['i','k','j','l'].includes(k)){e.preventDefault();setAim(turretDeg+(k==='l'?3:k==='j'?-3:0),barrelDeg+(k==='i'?1:k==='k'?-1:0));return}
  if(keyMap[k]){e.preventDefault();beginDrive(keyMap[k]);return}
  if(e.repeat)return;if(k===' '){if(e.target.closest('button'))return;e.preventDefault();setPause(!paused)}
- else if(k==='e')openSection('exploded');else if(k==='n')next();else if(k==='?')guide.showModal();else if(['1','2','3','4'].includes(k))setView(['iso','side','top','seat'][Number(k)-1]);
+ else if(k==='e')openSection('exploded');else if(k==='n')next();else if(k==='?')guide.showModal();else if(['1','2','3','4','5'].includes(k))setView(['iso','side','top','seat','overview'][Number(k)-1]);
 });
 window.addEventListener('keyup',e=>{if(keyMap[e.key.toLowerCase()])keys.delete(keyMap[e.key.toLowerCase()])});window.addEventListener('blur',()=>keys.clear());
 document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);beginDrive(b.dataset.key)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.key)});
@@ -423,6 +434,7 @@ function frame(now){
   loading.hidden=true;stage.setAttribute('aria-busy','false');el('system-status').textContent='系统在线';
   requestAnimationFrame(openLinkedView);
  }
+ if(controls.view==='overview')drawOverview(overviewInk,frameSize.span,p,target,route,cursor,nodes.visible,course.ghost);
  annotations();drawEjection();
  if(refresh||now-lastUI>100){telemetry();lastUI=now}
  if(refresh||lastMap<0||now-lastMap>100){drawMap();lastMap=now}
@@ -430,10 +442,11 @@ function frame(now){
 }
 
 function openLinkedView(){
- const hash=location.hash,views={'#compare':()=>compare.open(),'#night':night.open,'#course':()=>course.open(),
+ const hash=location.hash,views={'#overview':()=>setView('overview'),'#compare':()=>compare.open(),'#night':night.open,'#course':()=>course.open(),
   '#survey':survey.showBook,'#suspension':()=>openSection('motion'),'#cutaway':()=>openSection()};
  const open=hash.startsWith('#course=')?()=>course.open(hash.slice(8)):views[hash];
  if(!open)return;
+ commands.close();
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  requestAnimationFrame(open);
 }

@@ -88,9 +88,9 @@ export function setupNight(scene,sun,ambient,landscape,actions){
   el('night-start').textContent=running?'继续寻标':complete?'再巡一次':'开始寻标';
  }
  function hud(){
-  el('night-hud').hidden=!enabled;
+  el('night-hud').hidden=el('night-end').hidden=!enabled;
   el('night-lamp').setAttribute('aria-pressed',String(head));el('night-lamp').textContent=head?'关闭车灯':'打开车灯';
-  el('night-read').hidden=!running;el('night-read').disabled=!ready;
+  el('night-read').hidden=!running||!ready;el('night-read').disabled=!ready;
   el('night-hint').textContent=running?(step+1)+'/3 · '+beacons[step].name+'牌'+(ready?' · 已照亮':''):complete?'夜巡完成':'旧城夜景';
  }
  function toggleLamp(value){head=value;headlights.visible=head;update(0,lastPose);hud();actions.invalidate()}
@@ -99,7 +99,7 @@ export function setupNight(scene,sun,ambient,landscape,actions){
   scene.background=null;scene.fog.color.setHex(0xeeeade);sun.intensity=2;sun.color.copy(sunDay);ambient.intensity=1.8;ambient.color.copy(hemiDay);ambient.groundColor.copy(groundDay);
   const {land,horizon}=landscape();land.ground.material.roughness=1;
   horizon.children.forEach((mesh,i)=>mesh.material.color.setHex(i?0xb7b7a1:0xc9c8b6));document.querySelector('.drawing').classList.remove('after-dark');
-  el('night-hud').hidden=true;actions.exitView();actions.invalidate();
+  el('night-hud').hidden=el('night-end').hidden=true;actions.exitView();actions.invalidate();
  }
  function begin(mission){
   if(running&&mission){dialog.close();return}

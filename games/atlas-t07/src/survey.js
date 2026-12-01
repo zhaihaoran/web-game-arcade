@@ -82,8 +82,7 @@ export function setupSurvey({navigate,place,modelName,driveMode,inCity,photograp
  function save(){if(active())store(currentKey,run,'sessionStorage')}
  function refresh(){
   const n=run?.step??0,current=active(),onSite=current&&present;
-  el('field-progress').textContent=run?(n===3?'已归档':n+' / 3 已测'):'三站城市委托';
-  el('field-enter').textContent=n===3?'查看测绘图':current?'打开手册':'领取测绘图';
+  el('field-progress').textContent=run?(n===3?'已归档':n+' / 3 已测'):'三站';
   el('field-hud').hidden=!onSite;el('field-hud-title').textContent=(n+1)+' / 3 · '+goal().name;
   el('field-hud-action').textContent=ready?goal().action:'测绘手册';
   el('field-hud-replay').hidden=!onSite||!run?.clip;

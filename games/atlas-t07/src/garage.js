@@ -41,7 +41,6 @@ export function setupGarage(onDrive,onClose,onCompare,racing){
    onDrive(selection.id);current=selection;
    el('model-title').firstElementChild.textContent=current.title[0];el('model-title').lastElementChild.textContent=current.title[1];
    el('model-subtitle').textContent=current.subtitle;el('visor-model').textContent=current.title.join(' ');
-   document.querySelector('.drawing-code').textContent='DWG. '+current.title.at(-1).toUpperCase();
   }
   dialog.close();
  };

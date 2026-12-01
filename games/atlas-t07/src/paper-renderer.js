@@ -17,9 +17,22 @@ export function makePaperRenderer(){
    modelCache.set(geometry,data);return data;
  }
  function draw(scene,camera,machine,land,state){
-   if(!state.force&&performance.now()-previous<48)return;previous=performance.now();scene.updateMatrixWorld(true);pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+   if(!state.force&&performance.now()-previous<48)return;previous=performance.now();
    ctx.clearRect(0,0,w,h);
    const {p,route,cursor,target,showRoute,showContours,field,effects}=state,ground=land.he(p.x,p.z),src=showContours?land.charts.chart:land.charts.plain;
+   if(state.overview){
+    // At this scale the static survey sheet reads better than individual software-rendered triangles.
+    const scale=h/(camera.top-camera.bottom),size=land.span*scale;
+    ctx.drawImage(src,(w-size)/2,(h-size)/2,size,size);
+    for(const b of field.buildings){
+     const x=w/2+b.x*scale,y=h/2+b.z*scale,dx=(b.hx??b.r*.72)*scale,dz=(b.hz??b.r*.64)*scale;
+     ctx.fillStyle='#7f8a76';ctx.fillRect(x-dx,y-dz,2*dx,2*dz);
+     ctx.fillStyle='#adb29c';ctx.fillRect(x-dx+1,y-dz+1,Math.max(1,2*dx-2),Math.max(1,2*dz-2));
+    }
+    if(state.night.enabled){ctx.fillStyle='#172c4c75';ctx.fillRect((w-size)/2,(h-size)/2,size,size)}
+    return;
+   }
+   scene.updateMatrixWorld(true);pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
    // Draw the map as textured facets so the relief keeps its shape when orbiting.
    const perspective=camera.isPerspectiveCamera;
    if(perspective){const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#bdcdc6');sky.addColorStop(.60,'#e8e8d6');sky.addColorStop(1,'#e5dfc7');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
