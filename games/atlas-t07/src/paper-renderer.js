@@ -47,6 +47,13 @@ export function makePaperRenderer(){
    if(!perspective){const shadow=visible(p.x,ground,p.z);ctx.beginPath();ctx.ellipse(shadow[0],shadow[1],2.5*h/(camera.top-camera.bottom),.75*h/(camera.top-camera.bottom),0,0,Math.PI*2);ctx.fillStyle='#3f462e34';ctx.fill()}
    const faces=[];
    for(const drawRoot of [field.group,machine.root,effects.group])drawRoot.traverseVisible(o=>{
+    if(o.isSprite){
+     const pos=o.getWorldPosition(new T.Vector3()),pt=visible(pos.x,pos.y,pos.z);
+     if(pt[2]<-1||pt[2]>1)return;
+     const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+     const edge=pos.clone().addScaledVector(right,o.scale.x*.5),r=Math.abs(visible(edge.x,edge.y,edge.z)[0]-pt[0]);
+     if(r>.1)faces.push([null,pt[2],o.material.color.getStyle(),o.material.opacity,pt,r]);return;
+    }
     if(!o.isMesh||o.material.map&&!o.material.vertexColors)return;
     const center=o.getWorldPosition(v);if(drawRoot===field.group&&Math.hypot(center.x-p.x,center.z-p.z)>(perspective?45:23))return;const tris=triangleData(o.geometry),instances=o.isInstancedMesh?o.count:1;
     for(let n=0;n<instances;n++){
@@ -57,11 +64,17 @@ export function makePaperRenderer(){
        if(perspective&&pts.some(q=>q[2]<=-1||q[2]>1)||pts.every(k=>k[0]<0)||pts.every(k=>k[0]>w)||pts.every(k=>k[1]<0)||pts.every(k=>k[1]>h))continue;
        if((pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1])-(pts[1][1]-pts[0][1])*(pts[2][0]-pts[0][0])>=0)continue;
        normal.copy(t.normal).applyNormalMatrix(normalMatrix);color.copy(t.col||o.material.color).multiplyScalar(.72+.62*Math.max(0,normal.dot(light)));
-       faces.push([pts,(pts[0][2]+pts[1][2]+pts[2][2])/3,color.getStyle()]);
+       faces.push([pts,(pts[0][2]+pts[1][2]+pts[2][2])/3,color.getStyle(),o.material.opacity]);
      }
     }
    });
-   faces.sort((a,b)=>b[1]-a[1]);for(const [pts,,fill]of faces){ctx.fillStyle=ctx.strokeStyle=fill;ctx.lineWidth=.43;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);ctx.lineTo(pts[1][0],pts[1][1]);ctx.lineTo(pts[2][0],pts[2][1]);ctx.closePath();ctx.fill();ctx.stroke()}
+   faces.sort((a,b)=>b[1]-a[1]);for(const [pts,,fill,alpha,pt,r]of faces){
+    ctx.globalAlpha=alpha;
+    if(!pts){
+     const g=ctx.createRadialGradient(pt[0],pt[1],0,pt[0],pt[1],r);
+     g.addColorStop(0,fill);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(pt[0]-r,pt[1]-r,2*r,2*r);continue;
+    }
+    ctx.fillStyle=ctx.strokeStyle=fill;ctx.lineWidth=.43;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);ctx.lineTo(pts[1][0],pts[1][1]);ctx.lineTo(pts[2][0],pts[2][1]);ctx.closePath();ctx.fill();ctx.stroke()}ctx.globalAlpha=1;
  }
  return {isPaper:true,domElement,draw,setSize(width,height){w=width;h=height;domElement.width=w;domElement.height=h}};
 }

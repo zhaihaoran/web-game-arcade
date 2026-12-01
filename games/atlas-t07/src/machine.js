@@ -81,14 +81,16 @@ function hoop(p,x,y,z,r,t,c,axis='z'){
  const ring=mesh(p,cached(['hoop',r,t].join('/'),()=>new T.TorusGeometry(r,t,6,32)),c,x,y,z);
  if(axis==='x')ring.rotation.y=Math.PI/2;if(axis==='y')ring.rotation.x=Math.PI/2;return ring;
 }
-function makeTrack(root,side){
- const z=side*1.22,g=new T.Group();root.add(g);g.position.z=z;
- const wheels=[],xs=[-1.91,-1.15,-.39,.39,1.15,1.91],suspension=[];
+function makeTrack(root,side,design={}){
+ const offset=design.offset??1.22, z=side*offset,g=new T.Group();root.add(g);g.position.z=z;
+ const wheels=[],xs=design.wheels??[-1.91,-1.15,-.39,.39,1.15,1.91],suspension=[];
+ const radius=design.radius??.43, hubY=radius+.08, frontLift=design.frontLift??0;
+ g.scale.set(design.length??1,1,design.width??1);
  function wheel(x,y,r,drive=false){
    const group=new T.Group();group.position.set(x,y,0);g.add(group);
    cyl(group,0,0,0,r,r,.35,rubber,'z',24);
    cyl(group,0,0,side*.19,r*.85,r*.85,.06,dark,'z',20);
-   cyl(group,0,0,side*.23,r*.66,r*.66,.055,olive,'z',20);
+   cyl(group,0,0,side*.23,r*.66,r*.66,.055,design.paint??olive,'z',20);
    cyl(group,0,0,side*.272,r*.29,r*.34,.07,iron,'z',12);
    for(let i=0;i<(drive?9:6);i++){const a=i*2*Math.PI/(drive?9:6);cyl(group,Math.cos(a)*r*.51,Math.sin(a)*r*.51,side*.268,drive?.058:.029,drive?.058:.029,.014,drive?rubber:cream,'z',6)}
    hoop(group,0,0,side*.236,r*.78,.013,0xa2a38a);
@@ -109,9 +111,10 @@ function makeTrack(root,side){
    wheel.position.x=x;if(i)g.add(wheel);return wheel;
   });
  }
- wheels.push(...duplicates(wheel(xs[0],.51,.43),xs));
+ wheels.push(...duplicates(wheel(xs[0],hubY,radius),xs));
  const sprockets=duplicates(wheel(-2.52,.84,.37,true),[-2.52,2.52]);
- for(let i=0;i<xs.length;i++)suspension.push(rod(g,[xs[i]-.27,.96,-side*.04],[xs[i],.51,-side*.04],.075,iron));
+ sprockets[1].position.y+=frontLift;
+ for(let i=0;i<xs.length;i++)suspension.push(rod(g,[xs[i]-.27,.96,-side*.04],[xs[i],hubY,-side*.04],.075,iron));
  suspension.forEach(arm=>arm.userData.articulated=true);
  const count=80,links=new T.InstancedMesh(new T.BoxGeometry(.152,.12,.52),material(rubber),count);
  const shoe=new T.Group();
@@ -131,7 +134,7 @@ function makeTrack(root,side){
    const nodes=[];function point(x,y){nodes.push(new T.Vector2(x,y))}
    point(-2.52-.39,.84);point(-2.80,.52);point(xs[0],.09+offsets[0]);
    for(let j=1;j<xs.length;j++)point(xs[j],.09+offsets[j]);
-   point(2.80,.52);point(2.91,.84);point(2.86,1.06);point(2.69,1.20);point(2.49,1.24);point(1.20,1.18);point(0,1.16);point(-1.2,1.18);point(-2.52,1.24);point(-2.75,1.15);point(-2.88,1.02);nodes.push(nodes[0]);
+   point(2.80,.52+frontLift);point(2.91,.84+frontLift);point(2.86,1.06+frontLift);point(2.69,1.20+frontLift);point(2.49,1.24+frontLift);point(1.20,1.18);point(0,1.16);point(-1.2,1.18);point(-2.52,1.24);point(-2.75,1.15);point(-2.88,1.02);nodes.push(nodes[0]);
    const lengths=[0];for(let i=1;i<nodes.length;i++)lengths.push(lengths[i-1]+nodes[i].distanceTo(nodes[i-1]));
    const total=lengths.at(-1);phase=(phase-travel*dt+total)%total;
    for(let i=0;i<count;i++){
@@ -141,13 +144,14 @@ function makeTrack(root,side){
      ghost.position.set(x+Math.sin(ang)*.050,y-Math.cos(ang)*.050,0);ghost.updateMatrix();pads.setMatrixAt(i,ghost.matrix)
    }
    links.instanceMatrix.needsUpdate=pads.instanceMatrix.needsUpdate=true;
-   wheels.forEach((w,i)=>{w.position.y=.51+offsets[i];w.rotation.z-=travel*dt/.43;suspension[i].position.y=.735+offsets[i]/2});
+   wheels.forEach((w,i)=>{w.position.y=hubY+offsets[i];w.rotation.z-=travel*dt/radius;suspension[i].position.y=(.96+hubY+offsets[i])/2});
    sprockets.forEach(w=>w.rotation.z-=travel*dt/.37);
  }
- return {group:g,xs,side,update};
+ return {group:g,xs:xs.map(x=>x*g.scale.x),side,offset,update};
 }
-export function buildMachine(lite=false){
+export function buildMachine(lite=false,id='atlas'){
  liteBuild=lite;
+ if(id!=='atlas')return historicalMachine(id);
  const root=new T.Group();
  const tracks=[makeTrack(root,-1),makeTrack(root,1)];
  rings(root,[plate(2.62,-2.38,.91,.64,.27),plate(2.91,-2.67,1.12,1.28,.19),plate(2.25,-2.49,1.06,1.68,.24)],olive);
@@ -258,5 +262,144 @@ export function buildMachine(lite=false){
  box(turret,-1.44,.46,0,.27,.29,1.18,dark,true);
  const anchors=[{node:turret,p:new T.Vector3(.36,1.22,.32),cn:'全景观测仪',id:'01'}, {node:tracks[0].group,p:new T.Vector3(-1.14,.61,-.30),cn:'独立悬挂履带',id:'02'}];
  batchRigidParts(root);
- return {root,turret,boom,slide,mouth,ejection,portLid,tracks,anchors};
+ return {root,turret,boom,slide,mouth,ejection,portLid,tracks,anchors,turretY:1.70,eye:new T.Vector3(.44,1.2,-.16)};
+}
+
+const historicDesigns = {
+ ft: {paint:0x778061, trim:0x525e4d, offset:.77, length:.77, width:.78, radius:.25, frontLift:.64,
+   wheels:[-1.93,-1.45,-.97,-.49,-.01,.47,.95,1.43,1.91], turretX:.26,turretY:1.57, gunX:.50,gunY:.48,barrel:.72,roof:1.02,portZ:.53},
+ sherman: {paint:0x71764f, trim:0x4f563f, offset:1.08,length:.91,width:.86,radius:.35,
+   wheels:[-1.98,-1.32,-.33,.33,1.32,1.98],turretX:.19,turretY:1.93,gunX:.88,gunY:.61,barrel:1.95,roof:1.04,portZ:.85},
+ type59: {paint:0x65764c, trim:0x495a40, offset:1.20,length:1,width:1,radius:.50,
+   wheels:[-1.98,-1.02,-.06,.90,2.06],turretX:.17,turretY:1.50,gunX:1.02,gunY:.44,barrel:3.0,roof:.90,portZ:.95},
+ abrams: {paint:0xb2a07a, trim:0x837957, offset:1.32,length:1.1,width:1.1,radius:.36,
+   wheels:[-2.10,-1.40,-.70,0,.70,1.40,2.10],turretX:.1,turretY:1.55,gunX:1.32,gunY:.54,barrel:2.95,roof:.93,portZ:1.06}
+};
+
+function ovalPlate(x,rx,rz,y,n=20){
+ return Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n;return [x+rx*Math.cos(a),y,rz*Math.sin(a)]});
+}
+function hatch(p,x,y,z,r,d){
+ cyl(p,x,y+.045,z,r,r*1.05,.09,d.trim,'y',20);
+ cyl(p,x,y+.105,z,r*.90,r*.92,.042,d.paint,'y',20);
+ stamp(p,[[x-.09,y+.12,z],[x-.09,y+.18,z],[x+.09,y+.18,z],[x+.09,y+.12,z]],ink);
+}
+function deckGrille(p,x,y,width,d){
+ box(p,x,y,0,.78,.045,width,d.trim);
+ for(let i=0;i<8;i++)box(p,x-.32+i*.09,y+.035,0,.035,.032,width*.9,d.paint);
+}
+function recognitionStar(p,x,y,z,r,side,color){
+ const shape=new T.Shape();
+ for(let i=0;i<10;i++){
+  const angle=Math.PI/2+i*Math.PI/5,radius=i%2?r*.42:r;
+  const u=Math.cos(angle)*radius,v=Math.sin(angle)*radius;
+  if(i)shape.lineTo(u,v);else shape.moveTo(u,v);
+ }
+ shape.closePath();const badge=mesh(p,new T.ShapeGeometry(shape),color,x,y,z);
+ if(side<0)badge.rotation.y=Math.PI;
+}
+function renaultBody(root,turret,tracks,d){
+ rings(root,[plate(1.64,-1.88,.55,.48,.19),plate(1.76,-1.87,.63,1.07,.14),plate(.94,-1.52,.56,1.56,.14)],d.paint);
+ for(const tr of tracks){
+  const g=tr.group,s=tr.side;
+  rings(g,[plate(2.48,-2.4,.13,.58,.07),plate(2.48,-2.50,.13,1.04,.07)],d.trim);
+  for(let i=0;i<12;i++)cyl(g,-2.28+i*.39,.93,s*.15,.034,.034,.039,cream,'z',8);
+  for(const x of [-1.65,-.4,.85])rod(g,[x,.97,s*.18],[x+.38,.59,s*.18],.058,d.paint);
+  // Raised front idler, with its upper spokes visible above the body.
+  hoop(g,2.51,1.47,s*.24,.32,.038,d.paint);
+  rod(root,[-1.44,.65,s*.45],[-2.51,.74,s*.36],.065,d.trim);
+  rod(root,[-2.51,.74,s*.36],[-2.86,1.03,s*.30],.059,d.trim);
+ }
+ box(root,-2.7,.90,0,.50,.10,.68,d.trim).rotation.z=-.50;
+ rings(turret,[ovalPlate(0,.61,.55,.01,8),ovalPlate(0,.62,.55,.22,8),ovalPlate(-.03,.51,.45,.85,8)],d.paint);
+ cyl(turret,0,.90,0,.28,.34,.19,d.trim,'y',12);cyl(turret,0,1.04,0,.20,.28,.11,d.paint,'y',12);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;for(const y of [.27,.65])cyl(turret,.56*Math.cos(a),y,.50*Math.sin(a),.032,.032,.04,0xb1a686)}
+ box(root,1.14,1.38,0,.32,.36,.72,d.paint,true);box(root,1.315,1.44,0,.035,.065,.42,ink);
+ for(const side of [-1,1]){
+  const z=side*.54;box(turret,-.01,.48,z,.39,.32,.035,d.trim,true);
+  box(turret,-.01,.55,z+side*.025,.23,.042,.020,ink);
+  for(const xx of [-.16,.14])for(const yy of [.35,.63])cyl(turret,xx,yy,z+side*.029,.021,.021,.018,0xc0b18d,'z',8);
+  for(const xx of [-1.4,-.92,-.45])box(root,xx,1.34,side*.58,.29,.08,.035,d.trim);
+ }
+ deckGrille(root,-1.10,1.54,.63,d);
+}
+function shermanBody(root,turret,tracks,d){
+ rings(root,[plate(2.17,-2.20,.87,.60,.22),plate(2.49,-2.31,1.05,1.18,.16),plate(1.50,-2.08,.84,1.92,.17)],d.paint);
+ for(const tr of tracks){const g=tr.group,s=tr.side;
+  for(const x of [-1.65,0,1.65]){
+   cyl(g,x,.89,s*.28,.23,.23,.13,d.trim,'z',12);box(g,x,.94,s*.27,.45,.27,.17,d.paint,true);
+   for(const sign of [-1,1])rod(g,[x,.94,s*.32],[x+.34*sign,.47,s*.32],.067,d.paint);
+  }
+  cyl(root,1.57,1.83,s*.66,.24,.32,.19,d.paint);box(root,1.72,1.93,s*.66,.15,.08,.16,d.trim);
+  cyl(root,2.24,1.42,s*.83,.115,.12,.15,d.trim,'x');cyl(root,2.325,1.42,s*.83,.093,.093,.025,cream,'x');
+ }
+ rings(turret,[ovalPlate(-.16,1.11,.89,.04),ovalPlate(-.14,1.13,.92,.43),ovalPlate(-.18,.95,.78,.85),ovalPlate(-.22,.73,.58,1.01)],d.paint);
+ for(const side of [-1,1]){
+  // A small enamel panel follows the curved turret without sinking into the casting.
+  box(turret,-.15,.48,side*.90,.60,.45,.032,d.paint);
+  recognitionStar(turret,-.15,.49,side*.925,.20,side,0xe9e4cd);
+  for(const x of [-.78,.27])hoop(turret,x,.82,side*.62,.065,.018,d.trim);
+  hoop(root,2.06,1.60,side*.84,.13,.023,d.trim,'x');
+  const pack=box(root,-1.58,1.43,side*1.02,.71,.29,.22,0x81785a,true);pack.rotation.z=.04;
+  for(const x of [-1.80,-1.36])box(root,x,1.44,side*1.14,.043,.28,.025,d.trim);
+ }
+ box(turret,-1.06,.47,0,.52,.48,.98,d.paint,true);
+ cyl(turret,.90,.59,0,.33,.33,.82,d.trim,'z',20);hatch(turret,-.27,1.01,.20,.31,d);deckGrille(root,-1.54,1.93,1.18,d);
+}
+function type59Body(root,turret,tracks,d){
+ rings(root,[plate(2.50,-2.46,.95,.55,.18),plate(2.77,-2.57,1.15,1.09,.15),plate(1.98,-2.48,1.06,1.49,.16)],d.paint);
+ rings(turret,[ovalPlate(-.06,1.24,1.05,.01,28),ovalPlate(-.08,1.29,1.08,.24,28),ovalPlate(-.12,1.13,.95,.58,28),ovalPlate(-.16,.83,.69,.82,28),ovalPlate(-.20,.43,.38,.90,28)],d.paint);
+ for(const s of [-1,1]){
+  box(root,0,1.31,s*1.19,5.43,.09,.52,d.trim,true);
+  for(const x of [-1.70,-.98]){box(root,x,1.48,s*1.22,.61,.25,.43,d.paint,true);box(root,x,1.62,s*1.22,.63,.035,.45,d.trim)}
+  cyl(root,-2.76,1.24,s*.67,.24,.24,.84,0x586344,'z',18);
+  for(const dz of [-.27,.27])hoop(root,-2.76,1.24,s*.67+dz,.245,.021,d.trim);
+  pipe(turret,[[-.80,.43,s*.80],[-.79,.48,s*.95],[-.13,.49,s*1.10],[.39,.45,s*1.02]],.023,0x414c3c);
+  box(turret,-.09,.40,s*1.043,.46,.30,.032,d.paint);
+  recognitionStar(turret,-.09,.4,s*1.073,.145,s,0xa34432);
+  for(const x of [.52,1.28])box(root,x,1.40,s*1.21,.59,.075,.43,d.paint,true);
+  cyl(root,2.03,1.51,s*.82,.115,.12,.15,d.trim,'x',16);cyl(root,2.11,1.51,s*.82,.091,.091,.024,cream,'x',16);
+  hatch(turret,-.29,.83,s*.43,.27,d);
+ }
+ deckGrille(root,-1.87,1.50,1.45,d);
+}
+function abramsBody(root,turret,tracks,d){
+ rings(root,[plate(2.96,-2.89,1.00,.54,.26),plate(3.04,-2.87,1.32,1.13,.21),plate(1.96,-2.73,1.25,1.54,.16)],d.paint);
+ rings(turret,[plate(1.55,-1.91,.91,.07,.43),plate(1.48,-2.02,1.19,.34,.47),plate(.91,-1.86,1.01,.92,.39)],d.paint);
+ for(const s of [-1,1]){
+  for(let i=0;i<7;i++){const x=-2.45+i*.78;box(root,x,1.13,s*1.55,.75,.62,.115,i%3===0?d.trim:d.paint,true);
+   for(const off of [-.24,.24])cyl(root,x+off,1.38,s*1.62,.032,.032,.024,iron,'z',6)}
+  box(root,2.51,1.41,s*1.12,.36,.14,.26,d.trim,true);box(root,2.70,1.42,s*1.12,.024,.085,.19,cream);
+  stamp(turret,[[-.89,.51,s*1.17],[-1.02,.54,s*1.40],[-2.19,.54,s*1.40],[-2.19,.54,s*.70]],d.trim);
+  stamp(turret,[[-1.00,.76,s*1.12],[-1.03,.78,s*1.40],[-2.19,.78,s*1.40],[-2.19,.78,s*.70]],d.trim);
+  for(const x of [-1.86,-1.38]){box(turret,x,.65,s*1.19,.39,.26,.31,0x918464,true);box(turret,x,.67,s*1.35,.055,.24,.024,d.trim)}
+  for(const x of [-.6,-.3,.0])box(turret,x,.65,s*1.1,.14,.19,.085,d.trim,true);
+  for(const x of [-2.18,-1.63,-1.04])rod(turret,[x,.50,s*1.4],[x,.80,s*1.4],.025,d.trim);
+ }
+ hatch(turret,-.28,.94,.43,.34,d);hatch(turret,-.61,.94,-.41,.26,d);
+ box(turret,.42,1.06,-.48,.45,.30,.37,d.paint,true);box(turret,.653,1.08,-.48,.018,.12,.25,0x394e50);
+ deckGrille(root,-2.15,1.55,1.88,d);
+}
+const bodyBuilders={ft:renaultBody,sherman:shermanBody,type59:type59Body,abrams:abramsBody};
+function historicalMachine(id){
+ const d=historicDesigns[id],root=new T.Group(),turret=new T.Group(),boom=new T.Group(),slide=new T.Group();
+ const tracks=[makeTrack(root,-1,d),makeTrack(root,1,d)];
+ turret.position.set(d.turretX,d.turretY,0);root.add(turret);turret.add(boom);boom.position.set(d.gunX,d.gunY,0);boom.add(slide);
+ cyl(turret,0,.05,0,d.portZ*.89,d.portZ*.85,.15,d.trim,'y',24);
+ bodyBuilders[id](root,turret,tracks,d);
+ const len=d.barrel;
+ box(boom,.035,0,0,.35,.32,id==='ft'?.30:.49,d.trim,true);
+ cyl(slide,len*.51,0,0,.077,.13,len,d.paint,'x',18);
+ cyl(slide,len*.13,0,0,.155,.178,len*.25,d.trim,'x',16);
+ if(id==='abrams')cyl(slide,len*.58,0,0,.135,.155,.65,d.paint,'x',16);
+ if(id==='type59')cyl(slide,len*.89,0,0,.119,.119,.40,d.paint,'x',18);
+ cyl(slide,len+.02,0,0,.079,.079,.028,ink,'x',18);hoop(slide,len+.038,0,0,.080,.012,d.trim,'x');
+ const mouth=new T.Object3D();slide.add(mouth);mouth.position.x=len+.06;
+ const ejection=new T.Object3D(),portLid=new T.Group();turret.add(ejection);ejection.position.set(-.35,d.gunY,-d.portZ);
+ ejection.add(portLid);box(portLid,0,0,-.028,.28,.13,.05,d.trim,true);
+ const labels={ft:['铆接炮塔','高位导轮'],sherman:['铸造炮塔','成对轮组'],type59:['圆顶炮塔','大直径负重轮'],abrams:['楔形炮塔','分段侧裙板']};
+ const anchors=[{node:turret,p:new T.Vector3(.17,d.roof*.80,-d.portZ*.46),cn:labels[id][0],id:'01'},
+  {node:tracks[0].group,p:new T.Vector3(id==='ft'?2.5:-1.25,id==='ft'?1.47:.65,-.30),cn:labels[id][1],id:'02'}];
+ batchRigidParts(root);
+ return {root,turret,boom,slide,mouth,ejection,portLid,tracks,anchors,turretY:d.turretY,eye:new T.Vector3(.48,d.roof+.35,-.11)};
 }

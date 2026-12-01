@@ -70,3 +70,28 @@ html.drive-expanded{overflow:hidden}
 #loading-view{position:absolute;top:51%;left:50%;transform:translate(-50%,-50%);color:var(--green);background:var(--paper);border:1px solid var(--rule);padding:8px 13px;font-size:13px;pointer-events:none}
 @media(max-height:500px) and (orientation:landscape){#driving-screen #drive-strip{bottom:auto;top:max(14px,env(safe-area-inset-top));left:auto;right:max(132px,calc(env(safe-area-inset-right) + 126px))}}
 .arcade-home{display:inline-flex;align-items:center;min-height:32px;color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.arcade-home:focus-visible{outline:2px solid var(--orange);outline-offset:2px}@media(max-width:540px){.arcade-home{font-size:12px}.mast-right{gap:7px}}@media(max-width:360px){.mast-right .status{display:none}}
+
+.scene-actions{display:flex;gap:5px}
+#terrain-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+#garage{width:min(690px,94vw);padding:0;box-shadow:0 15px 60px #243a3333}
+.garage-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding:12px 18px}
+.garage-head h2{margin:0;font-size:20px}.garage-head button{width:36px;height:36px;font-size:26px}
+.garage-layout{display:grid;grid-template-columns:155px minmax(0,1fr)}
+#garage-list{display:flex;flex-direction:column;border-right:1px solid var(--rule);background:#e7e8da}
+#garage-list button{display:grid;gap:4px;text-align:left;padding:12px 15px;border-bottom:1px solid var(--rule);border-left:3px solid transparent}
+#garage-list button[aria-pressed=true]{border-left-color:#dc8449}
+#garage-list b{font-size:14px}#garage-list small{font:11px var(--sans);opacity:.83}
+.garage-file{padding:16px 20px 20px}.garage-plate{background-color:#e8e8dc;background-image:linear-gradient(#74806917 1px,transparent 1px),linear-gradient(90deg,#74806917 1px,transparent 1px);background-size:20px 20px;border:1px solid var(--rule)}
+.garage-plate img{display:block;width:100%;aspect-ratio:2.4;object-fit:contain}
+#garage-era{color:var(--orange);font-size:12px;margin:13px 0 3px}
+#garage-name{font-size:25px;line-height:1.15;margin:0 0 8px}
+#garage-story{font-size:14px;line-height:1.65;margin:0;color:var(--ink)}
+#garage-source{display:block;margin-top:7px;color:var(--green);font-size:12px;text-underline-offset:3px}
+#garage-drive{background:var(--green);color:#fffaf0;min-height:39px;padding:0 20px;margin-top:15px}
+@media(max-width:600px){
+ .scene-actions{flex-direction:column;align-items:flex-end}.scene-actions button{min-height:31px}
+ .sheet-title h1{font-size:clamp(31px,9vw,48px)}.in-seat .visor-head{left:10px;transform:none}
+ .garage-layout{display:block}#garage-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-right:0}
+ #garage-list button{padding:6px 7px;min-height:44px}#garage-list b{font-size:12px}#garage-list small{font-size:10px}
+ .garage-file{padding:12px 14px 16px}#driving-screen #drive-strip{top:96px}
+}

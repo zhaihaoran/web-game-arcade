@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f1e7">
-<meta name="description" content="驾驶 ATLAS T-07 勘测坦克，在实时等高线地形中观察履带、悬挂与自主导航。">
+<meta name="description" content="在履带地形实验室切换五辆坦克，驶过城市街区、丘陵、沙丘和砾原，观察开火与地形命中效果。">
 <title>ATLAS T-07 · 履带地形实验室</title>
 <link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css">
 </head>
@@ -27,7 +27,7 @@
 <symbol id="icon-manual" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 10h17m-8.5 2v9m-7-9 7 4 7-4"/></symbol>
 <symbol id="icon-sand" viewBox="0 0 24 24"><path d="M2 17q7-12 12-4t9 1M2 21q6-8 11-4t10 0"/></symbol>
 <symbol id="icon-rock" viewBox="0 0 24 24"><path d="m2 19 3-7 6-1 3 8Zm11-9 2-5 5 2 2 5-7 1M3 21h19"/></symbol>
-</defs></svg>
+<symbol id="icon-city" viewBox="0 0 24 24"><path d="M2 21h20M4 21V8h7v13m0-17h8v17M6 12h3m-3 4h3m5-9h2m-2 4h2m-2 4h2"/></symbol></defs></svg>
 <header class="mast"><div class="brand"><span class="brandmark"><svg><use href="#icon-mount"/></svg></span><span>FIELDWORKS</span><b></b><span class="brand-zh">地形研究所</span></div><div class="mast-right"><a class="arcade-home" href="../../">游戏厅</a><span class="status"><i></i><span id="system-status" role="status">加载中</span></span><button id="help" class="help"><svg><use href="#icon-help"/></svg><span>操作指南</span></button></div></header>
 <main>
 <div class="workspace">
@@ -35,13 +35,13 @@
 <div id="stage" aria-busy="true" tabindex="0" aria-label="可拖动旋转或使用方向键驾驶的坦克模型"></div>
 <div class="paper-grid"></div>
 <div id="loading-view">正在绘制地形…</div><noscript>请启用 JavaScript 以加载驾驶视图。</noscript>
-<div class="sheet-title"><div class="section-id"><span></span> VEHICLE ATLAS <em>/</em> 履带平台</div><h1>ATLAS <i>T-07</i></h1><p>全地形勘测坦克</p></div>
-<div class="scene-actions"><button id="expand-drive" aria-haspopup="dialog" aria-expanded="false" aria-controls="driving-screen"><svg><use href="#icon-expand"/></svg><span>放大驾驶</span></button></div>
+<div class="sheet-title"><div class="section-id"><span></span> VEHICLE ATLAS <em>/</em> 履带平台</div><h1 id="model-title"><span>ATLAS</span> <i>T-07</i></h1><p id="model-subtitle">全地形勘测坦克</p></div>
+<div class="scene-actions"><button id="open-garage" aria-haspopup="dialog" aria-controls="garage"><svg><use href="#icon-cube"/></svg>车型车库</button><button id="expand-drive" aria-haspopup="dialog" aria-expanded="false" aria-controls="driving-screen"><svg><use href="#icon-expand"/></svg><span>放大驾驶</span></button></div>
 <div id="drive-strip" hidden><span id="live-speed">0.0 km/h</span><button id="screen-drive">切到手动</button><button id="screen-pause">暂停</button></div>
 <div id="nav-notice" role="status" hidden>航点已移到附近可通行的位置</div>
 <div class="figure-mark"><span>GENERAL ARRANGEMENT</span><b id="view-code">ISO / 01</b></div>
 <div id="annotations" aria-hidden="true"></div><div id="eject-watch" class="eject-watch" hidden><span>退壳观察窗</span><canvas id="eject-drawing" aria-label="退壳口及当前弹壳运动特写"></canvas></div>
-<div id="cockpit" hidden aria-hidden="true"><div class="glass-edge"></div><div class="visor-head"><span>车长观察窗</span><b id="visor-heading">000°</b></div><div class="visor-center"><i></i></div><div class="visor-bottom"><span>ATLAS · T07</span><i></i><span id="visor-angle">0°</span></div></div>
+<div id="cockpit" hidden aria-hidden="true"><div class="glass-edge"></div><div class="visor-head"><span>车长观察窗</span><b id="visor-heading">000°</b></div><div class="visor-center"><i></i></div><div class="visor-bottom"><span id="visor-model">ATLAS T-07</span><i></i><span id="visor-angle">0°</span></div></div>
 <button id="quick-fire" class="quick-fire" hidden aria-label="开炮"><svg><use href="#icon-pulse"/></svg><span>开炮</span></button>
 <div id="compass" aria-label="方位"><b>N</b><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" opacity=".25" stroke-dasharray="1 3"/><g id="needle"><path d="m24 5-4 19 4-2 4 2Z" fill="#b95724"/><path d="m24 43-4-19 4 2 4-2Z" fill="#475044"/></g></svg></div>
 <div class="scale" aria-hidden="true"><span id="scale-text">2 m</span><i id="scale-ruler"></i></div>
@@ -56,11 +56,11 @@
 <div class="segments" id="drive-options"><button data-drive="auto" aria-pressed="true"><svg><use href="#icon-nav"/></svg>自动巡航</button><button data-drive="manual" aria-pressed="false"><svg><use href="#icon-manual"/></svg>手动驾驶</button></div>
 <div class="drive-actions"><button id="pause"><svg><use href="#icon-pause"/></svg><span>暂停</span></button><button id="next"><svg><use href="#icon-next"/></svg>下一航点</button></div>
 </section>
-<section class="turret-panel"><div class="panel-head"><h2><svg><use href="#icon-focus"/></svg>炮塔控制</h2><span id="shot-count">发射 0 · 命中 0</span></div>
+<section class="turret-panel"><div class="panel-head"><h2><svg><use href="#icon-focus"/></svg>炮塔控制</h2><span id="shot-count">发射 0 · 中靶 0</span></div>
 <div class="aim-row"><label for="angle">俯仰</label><input id="angle" type="range" min="-12" max="30" step="1" value="3"><output id="angle-out" for="angle">+3°</output></div>
 <div class="aim-row"><label for="traverse">回转</label><input id="traverse" type="range" min="-180" max="180" step="1" value="0"><output id="traverse-out" for="traverse">0°</output></div>
 <div class="fire-row"><button id="fire" aria-label="开炮 F"><svg><use href="#icon-pulse"/></svg>开炮 <kbd>F</kbd></button><span id="shot-notice" aria-live="polite">已就绪</span></div>
-</section><section class="terrain-panel"><div class="panel-head"><h2><svg><use href="#icon-terrain"/></svg>试验地形</h2><span>TERRAIN</span></div><div id="terrain-options"><button data-terrain="ridge" aria-pressed="true"><svg><use href="#icon-terrain"/></svg>丘陵</button><button data-terrain="dune" aria-pressed="false"><svg><use href="#icon-sand"/></svg>沙丘</button><button data-terrain="basalt" aria-pressed="false"><svg><use href="#icon-rock"/></svg>砾原</button></div></section>
+</section><section class="terrain-panel"><div class="panel-head"><h2><svg><use href="#icon-terrain"/></svg>试验地形</h2><span>TERRAIN</span></div><div id="terrain-options"><button data-terrain="ridge" aria-pressed="true"><svg><use href="#icon-terrain"/></svg>丘陵</button><button data-terrain="dune" aria-pressed="false"><svg><use href="#icon-sand"/></svg>沙丘</button><button data-terrain="basalt" aria-pressed="false"><svg><use href="#icon-rock"/></svg>砾原</button><button data-terrain="city" aria-pressed="false"><svg><use href="#icon-city"/></svg>城市</button></div></section>
 <section class="profile-panel"><div class="panel-head"><h2>地形剖面</h2><span>AHEAD / 20 M</span></div><canvas id="profile" aria-label="前方二十米地形高度剖面"></canvas></section>
 </aside>
 </div>
@@ -68,5 +68,7 @@
 <div class="metric"><span>行驶速度</span><div><b id="speed">0.0</b><small>km/h</small></div></div><div class="metric"><span>车体俯仰</span><div><b id="pitch">0.0</b><small>°</small></div></div><div class="metric"><span>行驶里程</span><div><b id="odo">0.0</b><small>m</small></div></div><div class="metric"><span>航向角</span><div><b id="heading">000</b><small>°</small></div></div><div class="metric last"><span>仿真时间</span><div><b id="clock">00:00</b></div></div></section>
 </main>
 <dialog id="driving-screen" aria-label="放大驾驶视图"></dialog>
+<dialog id="garage" aria-labelledby="garage-heading"><header class="garage-head"><h2 id="garage-heading">车型车库</h2><button id="close-garage" aria-label="关闭车库">×</button></header>
+<div class="garage-layout"><nav id="garage-list" aria-label="选择车型"></nav><section class="garage-file" aria-live="polite"><div class="garage-plate"><img id="garage-art" alt=""></div><p id="garage-era"></p><h3 id="garage-name"></h3><p id="garage-story"></p><a id="garage-source" target="_blank" rel="noopener noreferrer" hidden></a><button id="garage-drive">返回驾驶</button></section></div></dialog>
 <dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><small>OPERATOR MANUAL</small><button aria-label="关闭" id="close-guide">×</button></div><h2 id="guide-title">操作指南</h2><dl><dt>退出放大驾驶</dt><dd>Esc 或「返回图纸」</dd><dt>环绕观察</dt><dd>拖动画面</dd><dt>缩放模型</dt><dd>滚轮或双指捏合</dd><dt>指定航点</dt><dd>双击地面或点导航图</dd><dt>前进 / 后退</dt><dd>W / S 或 ↑ / ↓</dd><dt>左转 / 右转</dt><dd>A / D 或 ← / →</dd><dt>开炮 / 抛壳</dt><dd>F 或「开炮」按钮</dd><dt>调整炮管俯仰</dt><dd>I / K 或俯仰滑杆</dd><dt>旋转炮塔</dt><dd>J / L 或回转滑杆</dd><dt>车内环顾</dt><dd>第一人称下拖动画面</dd><dt>暂停 / 继续</dt><dd>空格</dd><dt>下一个航点</dt><dd>N</dd><dt>展开 / 合拢部件</dt><dd>E 或图层设置</dd><dt>切换视角</dt><dd>1 / 2 / 3 / 4</dd></dl><p>橙白圆盘是可复位的试验靶。命中后靶面会翻倒，稍后自动立起。</p></dialog>
 <script defer src="./atlas.js"></script></body></html>
