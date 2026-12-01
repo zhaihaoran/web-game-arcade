@@ -102,7 +102,8 @@ export function setupNight(scene,sun,ambient,landscape,actions){
   if(!land||enabled===value&&(!value||litField===field))return;
   enabled=value;litField=value?field:null;world.visible=value;
   document.querySelector('.drawing').classList.toggle('after-dark',value);
-  el('vision-state').hidden=!value;
+  el('vision-state').setAttribute('aria-pressed',String(value));
+  el('vision-state').title=value?'关闭夜视，返回白天':'开启夜视，进入夜晚';
   if(value){
    signs.visible=city;
    if(city)installLights(field);
@@ -126,9 +127,13 @@ export function setupNight(scene,sun,ambient,landscape,actions){
   if(!patrol)phase=(phase+dt)%100;
   setDark(patrol||setting==='night'||(setting==='auto'&&phase>=55));
  }
+ function syncMode(){
+  el('light-mode').value=setting;
+  el('light-caption').textContent={auto:'自动',day:'白天',night:'夜晚'}[setting];
+ }
  function setMode(value,remember=true){
   if(!['auto','day','night'].includes(value))return;
-  setting=value;el('light-mode').value=value;
+  setting=value;syncMode();
   if(remember)try{localStorage.setItem('fieldworks.lighting.v1',value)}catch{}
   if(patrol&&value!=='night'){leave();actions.free()}
   tickClock(0);actions.invalidate();
@@ -177,7 +182,8 @@ export function setupNight(scene,sun,ambient,landscape,actions){
  }
  el('night-enter').onclick=open;el('night-close').onclick=()=>dialog.close();el('night-start').onclick=()=>begin(true);
  el('night-roam').onclick=()=>begin(false);el('night-lamp').onclick=()=>toggleLamp(!head);el('night-read').onclick=stamp;
- el('light-mode').value=setting;el('light-mode').onchange=e=>setMode(e.target.value);
+ el('vision-state').onclick=()=>setMode(enabled?'day':'night');
+ syncMode();el('light-mode').onchange=e=>setMode(e.target.value);
  el('night-end').onclick=()=>setMode('day');dialog.addEventListener('close',actions.invalidate);
  return {open,leave,update,paper,setMode,tickClock,get group(){return world},get enabled(){return enabled},get active(){return running},get modal(){return dialog.open},get goal(){return running?beacons[step]:null}};
 }

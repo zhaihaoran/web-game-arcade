@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f4f1e7">
 <meta name="description" content="在履带地形实验室切换五辆坦克，驶过城市街区、丘陵、沙丘和砾原，观察开火与地形命中效果。">
 <title>ATLAS T-07 · 履带地形实验室</title>
-<link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./workspace.css?v=4">
+<link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./workspace.css?v=5">
 </head>
 <body>
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -28,6 +28,9 @@
 <symbol id="icon-sand" viewBox="0 0 24 24"><path d="M2 17q7-12 12-4t9 1M2 21q6-8 11-4t10 0"/></symbol>
 <symbol id="icon-rock" viewBox="0 0 24 24"><path d="m2 19 3-7 6-1 3 8Zm11-9 2-5 5 2 2 5-7 1M3 21h19"/></symbol>
 <symbol id="icon-city" viewBox="0 0 24 24"><path d="M2 21h20M4 21V8h7v13m0-17h8v17M6 12h3m-3 4h3m5-9h2m-2 4h2m-2 4h2"/></symbol><symbol id="icon-views" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="icon-side" viewBox="0 0 24 24"><path d="M3 17h18v3H3zM5 17V9h9l4 4v4M5 12h5"/></symbol>
+<symbol id="icon-top" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M10 9v11"/><path d="m15 12 2 2-2 2"/></symbol>
+<symbol id="icon-seat" viewBox="0 0 24 24"><path d="M2 7h20l-2 10h-5l-3-3-3 3H4ZM6 10h12"/></symbol>
 <symbol id="icon-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15m6-12v15"/></symbol>
 <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11A9 9 0 1 0 20 15Z"/></symbol>
 <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
@@ -66,8 +69,8 @@
               <h2>驾驶设置</h2>
               <div class="drive-tabs" role="tablist" aria-label="驾驶设置">
                 <button type="button" role="tab" id="tab-nav" aria-controls="deck-nav" aria-selected="true" tabindex="0">导航</button>
-                <button type="button" role="tab" id="tab-land" aria-controls="deck-land" aria-selected="false" tabindex="-1">地形</button>
                 <button type="button" role="tab" id="tab-turret" aria-controls="deck-turret" aria-selected="false" tabindex="-1">炮塔</button>
+                <button type="button" role="tab" id="tab-display" aria-controls="deck-display" aria-selected="false" tabindex="-1">图层</button>
               </div>
               <div id="deck-nav" class="deck" role="tabpanel" aria-labelledby="tab-nav">
                 <div class="map-wrap">
@@ -81,20 +84,6 @@
                 </div>
                 <button id="next" class="menu-action nav-next"><svg aria-hidden="true"><use href="#icon-next"/></svg>下一航点</button>
               </div>
-              <div id="deck-land" class="deck" role="tabpanel" aria-labelledby="tab-land" hidden>
-                <div id="terrain-options">
-                  <button data-terrain="ridge" aria-pressed="true"><svg><use href="#icon-terrain"/></svg>丘陵</button>
-                  <button data-terrain="dune" aria-pressed="false"><svg><use href="#icon-sand"/></svg>沙丘</button>
-                  <button data-terrain="basalt" aria-pressed="false"><svg><use href="#icon-rock"/></svg>砾原</button>
-                  <button data-terrain="city" aria-pressed="false"><svg><use href="#icon-city"/></svg>城市</button>
-                </div>
-                <label class="lighting-setting" for="light-mode">场地光照<select id="light-mode"><option value="auto">自动昼夜</option><option value="day">白天</option><option value="night">夜晚 · 自动夜视</option></select></label>
-                <div class="data-line"><span>里程 <b id="odo">0</b> m</span><span>俯仰 <b id="pitch">0</b>°</span><span>用时 <b id="clock">00:00</b></span>
-                </div>
-                <div class="relief" id="relief"><span>前方地形剖面</span>
-                  <canvas id="profile" aria-label="前方二十米地形高度剖面"></canvas>
-                </div>
-              </div>
               <div id="deck-turret" class="deck" role="tabpanel" aria-labelledby="tab-turret" hidden>
                 <div class="aim-row">
                   <label for="angle">俯仰</label><input id="angle" type="range" min="-12" max="30" step="1" value="3"><output id="angle-out" for="angle">+3°</output>
@@ -107,34 +96,53 @@
                 </div><small id="shot-count">发射 0 · 中靶 0</small>
                 <div class="range-actions"><button id="range-enter" data-dismiss>进入布景靶场</button><button id="restore-field" data-dismiss disabled>复原布景</button></div>
               </div>
+              <div id="deck-display" class="deck" role="tabpanel" aria-labelledby="tab-display" hidden>
+                <fieldset id="layer-panel">
+                  <legend>显示图层</legend>
+                  <label><input type="checkbox" id="layer-parts">部件标注</label>
+                  <label><input type="checkbox" id="layer-route" checked>导航路线</label>
+                  <label><input type="checkbox" id="layer-contour" checked>等高线</label>
+                </fieldset>
+                <button id="recenter" class="menu-action secondary-action" data-dismiss><svg aria-hidden="true"><use href="#icon-focus"/></svg>复位视角</button>
+              </div>
             </section>
           </div>
           <div class="menu-anchor">
-            <button type="button" class="category" id="toggle-views" aria-controls="menu-views" aria-expanded="false"><svg aria-hidden="true"><use href="#icon-views"/></svg><span>视图</span><i class="chevron"></i></button>
-            <section class="command-menu" id="menu-views" aria-labelledby="toggle-views" hidden>
-              <h2>观察视角 <small id="view-code">等轴</small></h2>
-              <button class="menu-action map-choice" data-view="overview" data-dismiss aria-pressed="false"><svg aria-hidden="true"><use href="#icon-map"/></svg><span>全局视角</span><kbd>5</kbd></button>
-              <div class="camera-grid">
-                <button data-view="iso" data-dismiss aria-pressed="true">等轴</button>
-                <button data-view="side" data-dismiss aria-pressed="false">侧视</button>
-                <button data-view="top" data-dismiss aria-pressed="false">俯视</button>
-                <button data-view="seat" data-dismiss aria-pressed="false">第一人称</button>
+            <button type="button" class="category" id="toggle-terrain" aria-controls="menu-terrain" aria-expanded="false"><svg aria-hidden="true"><use href="#icon-terrain"/></svg><span>地形</span><small id="terrain-name">丘陵</small><i class="chevron"></i></button>
+            <section class="command-menu deck" id="menu-terrain" aria-labelledby="toggle-terrain" hidden>
+              <h2>选择地形</h2>
+              <div id="terrain-options">
+                <button data-dismiss data-terrain="ridge" aria-pressed="true"><svg><use href="#icon-terrain"/></svg>丘陵</button>
+                <button data-dismiss data-terrain="dune" aria-pressed="false"><svg><use href="#icon-sand"/></svg>沙丘</button>
+                <button data-dismiss data-terrain="basalt" aria-pressed="false"><svg><use href="#icon-rock"/></svg>砾原</button>
+                <button data-dismiss data-terrain="city" aria-pressed="false"><svg><use href="#icon-city"/></svg>城市</button>
               </div>
-              <fieldset id="layer-panel">
-                <legend>显示图层</legend>
-                <label><input type="checkbox" id="layer-parts">部件标注</label>
-                <label><input type="checkbox" id="layer-route" checked>导航路线</label>
-                <label><input type="checkbox" id="layer-contour" checked>等高线</label>
-              </fieldset>
-              <button id="recenter" class="menu-action secondary-action" data-dismiss><svg aria-hidden="true"><use href="#icon-focus"/></svg>复位视角</button>
+              <div class="data-line"><span>里程 <b id="odo">0</b> m</span><span>俯仰 <b id="pitch">0</b>°</span><span>用时 <b id="clock">00:00</b></span>
+              </div>
+              <div class="relief" id="relief"><span>前方地形剖面</span>
+                <canvas id="profile" aria-label="前方二十米地形高度剖面"></canvas>
+              </div>
             </section>
           </div>
         </nav>
-        <div class="bar-end"><small id="vision-state" role="status" hidden>夜视</small><span id="terrain-name">丘陵</span><i></i>
+        <div class="bar-end">
+          <div class="light-tools">
+            <button type="button" id="vision-state" aria-pressed="false" title="开启夜视"><svg aria-hidden="true"><use href="#icon-moon"/></svg>夜视</button>
+            <label class="light-picker" title="昼夜模式"><span id="light-caption" aria-hidden="true">自动</span><i class="chevron" aria-hidden="true"></i>
+              <select id="light-mode" aria-label="昼夜模式"><option value="auto">自动昼夜</option><option value="day">白天</option><option value="night">夜晚 · 夜视</option></select>
+            </label>
+          </div><i aria-hidden="true"></i>
           <button id="expand-drive" aria-label="放大驾驶" title="放大驾驶" aria-haspopup="dialog" aria-expanded="false" aria-controls="driving-screen"><svg aria-hidden="true"><use href="#icon-expand"/></svg></button>
         </div>
       </div>
       <div class="scene-well">
+        <div class="camera-rail" role="group" aria-label="观察视角">
+          <button type="button" data-view="iso" aria-pressed="true" aria-label="等轴" aria-keyshortcuts="1" title="等轴（1）"><svg aria-hidden="true"><use href="#icon-cube"/></svg><span>等轴</span></button>
+          <button type="button" data-view="side" aria-pressed="false" aria-label="侧视" aria-keyshortcuts="2" title="侧视（2）"><svg aria-hidden="true"><use href="#icon-side"/></svg><span>侧视</span></button>
+          <button type="button" data-view="top" aria-pressed="false" aria-label="俯视" aria-keyshortcuts="3" title="俯视（3）"><svg aria-hidden="true"><use href="#icon-top"/></svg><span>俯视</span></button>
+          <button type="button" data-view="seat" aria-pressed="false" aria-label="第一人称" aria-keyshortcuts="4" title="第一人称（4）"><svg aria-hidden="true"><use href="#icon-seat"/></svg><span>第一人称</span></button>
+          <button type="button" data-view="overview" aria-pressed="false" aria-label="全局视角" aria-keyshortcuts="5" title="全局视角（5）"><svg aria-hidden="true"><use href="#icon-map"/></svg><span>全局</span></button>
+        </div>
         <figure id="impact-view" hidden><figcaption>命中镜头 <b id="impact-label"></b></figcaption><canvas width="266" height="150" aria-label="刚才命中位置的近景"></canvas></figure>
         <div id="stage" aria-busy="true" tabindex="0" aria-label="可拖动旋转或使用方向键驾驶的坦克模型">
         </div>
@@ -252,5 +260,5 @@
 <li><b>03</b><div><strong>喷泉广场</strong><p>在广场南侧采集三个方向的环视影像。</p></div><small></small></li></ol>
 <div id="field-album"></div><fieldset id="field-start-drive"><legend>出发方式</legend><label><input type="radio" name="field-drive" value="auto" checked> 自动巡航</label><label><input type="radio" name="field-drive" value="manual"> 手动驾驶</label></fieldset><footer class="book-actions"><button id="field-primary">领取并出发</button><button id="field-book-replay" hidden>查看悬挂回放</button><button id="field-suspend" hidden>暂停委托</button><button id="field-restart" hidden>重新测绘</button></footer></div></dialog>
 <dialog id="field-camera" aria-labelledby="field-photo-title"><header class="book-head"><div><small id="field-photo-count"></small><h2 id="field-photo-title">钟楼立面</h2></div><button id="field-camera-close" aria-label="收起取景器">×</button></header><div class="survey-viewfinder"><img id="field-photo" alt="现场取景"><i></i></div><div class="book-actions"><button id="field-shutter">按下快门</button></div></dialog>
-<dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><small>OPERATOR MANUAL</small><button aria-label="关闭" id="close-guide">×</button></div><h2 id="guide-title">操作指南</h2><dl><dt>退出放大驾驶</dt><dd>Esc 或右上角缩小按钮</dd><dt>环绕观察</dt><dd>拖动画面</dd><dt>缩放模型</dt><dd>滚轮或双指捏合</dd><dt>指定航点</dt><dd>双击地面，或在全局视角点选</dd><dt>前进 / 后退</dt><dd>W / S 或 ↑ / ↓</dd><dt>左转 / 右转</dt><dd>A / D 或 ← / →</dd><dt>开炮 / 抛壳</dt><dd>F 或「开炮」按钮</dd><dt>调整炮管俯仰</dt><dd>I / K 或俯仰滑杆</dd><dt>旋转炮塔</dt><dd>J / L 或回转滑杆</dd><dt>车内环顾</dt><dd>第一人称下拖动画面</dd><dt>暂停 / 继续</dt><dd>空格</dd><dt>下一个航点</dt><dd>N</dd><dt>领取城市委托</dt><dd>任务 → 旧城测绘线</dd><dt>悬挂慢动作</dt><dd>车辆 → 结构图鉴 → 悬挂运转</dd><dt>观察车内结构</dt><dd>车辆 → 结构图鉴 → 部件特写</dd><dt>打开 / 关闭分解图</dt><dd>E 或结构图鉴 → 分解图</dd><dt>切换视角</dt><dd>视图菜单或数字键 1–5</dd></dl><p>圆靶会自动立起，车轮靶和坦克模型靶可击碎。驾驶 → 炮塔可进入布景靶场或复原当前场地。驾驶 → 地形可切换昼夜，夜间自动启用夜视。</p></dialog>
-<script defer src="./atlas.js?v=4"></script></body></html>
+<dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><small>OPERATOR MANUAL</small><button aria-label="关闭" id="close-guide">×</button></div><h2 id="guide-title">操作指南</h2><dl><dt>退出放大驾驶</dt><dd>Esc 或右上角缩小按钮</dd><dt>环绕观察</dt><dd>拖动画面</dd><dt>缩放模型</dt><dd>滚轮或双指捏合</dd><dt>指定航点</dt><dd>双击地面，或在全局视角点选</dd><dt>前进 / 后退</dt><dd>W / S 或 ↑ / ↓</dd><dt>左转 / 右转</dt><dd>A / D 或 ← / →</dd><dt>开炮 / 抛壳</dt><dd>F 或「开炮」按钮</dd><dt>调整炮管俯仰</dt><dd>I / K 或俯仰滑杆</dd><dt>旋转炮塔</dt><dd>J / L 或回转滑杆</dd><dt>车内环顾</dt><dd>第一人称下拖动画面</dd><dt>暂停 / 继续</dt><dd>空格</dd><dt>下一个航点</dt><dd>N</dd><dt>领取城市委托</dt><dd>任务 → 旧城测绘线</dd><dt>悬挂慢动作</dt><dd>车辆 → 结构图鉴 → 悬挂运转</dd><dt>观察车内结构</dt><dd>车辆 → 结构图鉴 → 部件特写</dd><dt>打开 / 关闭分解图</dt><dd>E 或结构图鉴 → 分解图</dd><dt>切换视角</dt><dd>画面右侧视角栏或数字键 1–5</dd></dl><p>圆靶会自动立起，车轮靶和坦克模型靶可击碎。驾驶 → 炮塔可进入布景靶场或复原当前场地。顶部「地形」可切换场地。点「夜视」切换昼夜，旁边可选择自动昼夜。</p></dialog>
+<script defer src="./atlas.js?v=5"></script></body></html>

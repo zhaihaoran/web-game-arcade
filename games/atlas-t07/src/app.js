@@ -83,7 +83,7 @@ function setView(view){
  drawing.classList.toggle('in-seat',seat);drawing.classList.toggle('in-overview',overview);
  horizon.visible=seat;el('cockpit').hidden=!seat;overviewInk.hidden=el('overview-title').hidden=!overview;syncDriveControls();
  if(modes[view])[controls.az,controls.el]=modes[view];
- active('[data-view]','view',view);el('view-code').textContent={iso:'等轴',side:'侧视',top:'俯视',seat:'第一人称',orbit:'自由环绕',overview:'全局视角'}[view];
+ active('[data-view]','view',view);
  el('view-hint').textContent=overview?'点击场地设置航点':seat?(touchCapable?'拖动调整方向和俯仰 · 点按钮开炮':'拖动旋转炮塔和调整俯仰 · F 开炮'):touchCapable?'单指旋转 · 双指缩放 · 双击地面设定航点':'拖动旋转 · 滚轮缩放 · 双击地面设定航点';
  scene.fog.near=overview?110:seat?26:25.5;scene.fog.far=overview?150:seat?85:44;
 }
@@ -277,7 +277,7 @@ const night=setupNight(scene,sun,ambient,()=>({field,land,horizon,city:terrain==
   if(!priorNightView)return;
   const v=priorNightView;priorNightView=null;controls.zoom=v.zoom;
   setView(v.view==='orbit'?'iso':v.view);
-  if(v.view==='orbit'){Object.assign(controls,{view:v.view,az:v.az,el:v.el});active('[data-view]','view','orbit');el('view-code').textContent='自由环绕'}
+  if(v.view==='orbit'){Object.assign(controls,{view:v.view,az:v.az,el:v.el});active('[data-view]','view','orbit')}
   setAim(v.yaw,v.tilt);
  },
  prepare:()=>{survey.leave();course.stop();if(terrain!=='city')setTerrain('city')},
@@ -412,7 +412,7 @@ stage.onpointermove=e=>{
    controls.dragYaw=(controls.dragYaw??turretDeg)+dx*.34;controls.dragPitch=(controls.dragPitch??barrelDeg)-dy*.20;
    controls.dragPitch=clamp(controls.dragPitch,-12,30);setAim(controls.dragYaw,controls.dragPitch);return;
  }
- invalidate();controls.az+=dx*.009;controls.el=clamp(controls.el+dy*.007,.10,1.56);controls.view='orbit';active('[data-view]','view','orbit');el('view-code').textContent='自由环绕'
+ invalidate();controls.az+=dx*.009;controls.el=clamp(controls.el+dy*.007,.10,1.56);controls.view='orbit';active('[data-view]','view','orbit')
 };
 stage.onpointerup=e=>{if(!pressedPointers.has(e.pointerId))return;pressedPointers.delete(e.pointerId);if(!dragged){if(controls.view==='overview'){groundPick(e.clientX,e.clientY);return}const t=performance.now();if(camera!==seatCamera&&t-lastTap.t<340&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<18){groundPick(e.clientX,e.clientY);lastTap.t=0}else lastTap={t,x:e.clientX,y:e.clientY}}};
 stage.onpointercancel=e=>pressedPointers.delete(e.pointerId);
