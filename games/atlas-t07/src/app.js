@@ -1,5 +1,8 @@
 import * as T from 'three';
 import {setupGarage} from './garage.js';
+import {setupInspector} from './inspector.js';
+import {makeCallouts} from './callouts.js';
+import {exteriorParts} from './parts.js';
 import {buildMachine} from './machine.js';
 import {makeLand,buildNavigation,plotRoute,obstacleDistance,LIMIT} from './land.js';
 import {makeField,makeHorizon} from './field.js';
@@ -27,7 +30,7 @@ stage.appendChild(renderer.domElement);
 scene.fog=new T.Fog(0xeeeade,25.5,44);
 scene.add(new T.HemisphereLight(0xfffcf0,0x93968b,1.8));
 const sun=new T.DirectionalLight(0xfffaef,2.0);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:48});sun.shadow.normalBias=.025;sun.shadow.bias=-.00022;scene.add(sun,sun.target);
-let machine=buildMachine(Boolean(renderer.isPaper));
+let modelId='atlas',machine=buildMachine(Boolean(renderer.isPaper));
 const fleet=new Map([['atlas',machine]]);scene.add(machine.root);
 const horizon=makeHorizon();horizon.visible=false;scene.add(horizon);
 let field,navigation,barrelDeg=3,turretDeg=0;
@@ -61,7 +64,6 @@ const modes={iso:[-1.05,.46,'ISO / 01'],side:[-Math.PI/2,.12,'SIDE / 02'],top:[-
 function setView(view){
  invalidate();
  const seat=view==='seat';controls.view=view;camera=seat?seatCamera:drawingCamera;horizon.visible=seat;document.querySelector('.drawing').classList.toggle('in-seat',seat);el('cockpit').hidden=!seat;syncDriveControls();
- el('layer-explode').disabled=seat;if(seat){el('layer-explode').checked=false;separation=0}
  if(!seat)[controls.az,controls.el]=modes[view];active('[data-view]','view',view);el('view-code').textContent=seat?'CAB / 04':modes[view][2];
  el('view-hint').textContent=seat?(touchCapable?'拖动调整方向和俯仰 · 点按钮开炮':'拖动旋转炮塔和调整俯仰 · F 开炮'):touchCapable?'单指旋转 · 双指缩放 · 双击地面设定航点':'拖动旋转 · 滚轮缩放 · 双击地面设定航点';
  scene.fog.near=seat?26:25.5;scene.fog.far=seat?85:44;
@@ -145,18 +147,7 @@ function motion(dt){
  if((Math.abs(p.x)===LIMIT||Math.abs(p.z)===LIMIT)&&Math.hypot(p.x-ox,p.z-oz)<.0001)p.speed=0;
  sim+=dt;
 }
-let separation=0;
-const axesPoints = [-1.55,1.55].flatMap(x=>[-1,1].flatMap(side=>[x,.76,side*.92,x,.76,side*2.38]));
-axesPoints.push(.16,1.78,0,.16,3.07,0);
-const axesGeometry=new T.BufferGeometry();axesGeometry.setAttribute('position',new T.Float32BufferAttribute(axesPoints,3));
-const assemblyAxes=new T.LineSegments(axesGeometry,new T.LineDashedMaterial({color:0xa65226,dashSize:.10,gapSize:.08,transparent:true,opacity:.85}));
-assemblyAxes.computeLineDistances();machine.root.add(assemblyAxes);
-function chassis(dt,frameDt){
- const desired=el('layer-explode').checked?1:0;
- separation=matchMedia('(prefers-reduced-motion: reduce)').matches?desired:T.MathUtils.damp(separation,desired,6,frameDt);
- machine.turret.position.y=machine.turretY+1.36*separation;
- for(const track of machine.tracks)track.group.position.z=track.side*(track.offset+1.04*separation);
- assemblyAxes.visible=separation>.25;
+function chassis(dt){
  const pitch=Math.atan2((heightAt(1.8,-1)+heightAt(1.8,1)-heightAt(-1.8,-1)-heightAt(-1.8,1))*.5,3.6);
  const roll=-Math.atan2((heightAt(-1.5,1.18)+heightAt(1.5,1.18)-heightAt(-1.5,-1.18)-heightAt(1.5,-1.18))*.5,2.36);
  p.pitch=pitch;p.roll=roll;
@@ -184,6 +175,7 @@ function revealCityVehicle(){
  }
 }
 function resize(){
+ if(inspector.active)return;
  const w=stage.clientWidth,h=stage.clientHeight;if(w<1||h<1)return;frameSize.w=w;frameSize.h=h;renderer.setSize(w,h,false);invalidate();
 }
 new ResizeObserver(resize).observe(stage);
@@ -208,32 +200,26 @@ function cameraUpdate(){
  const max=w<550?32:61,metres=max*span/h>=2?2:max*span/h>=1?1:.5;
  el('scale-ruler').style.width=(metres*h/span)+'px';el('scale-text').textContent=metres+' m';
 }
-const NS='http://www.w3.org/2000/svg',art=document.createElementNS(NS,'svg');el('annotations').append(art);
-function svg(name,attrs,parent){const s=document.createElementNS(NS,name);for(const [k,v]of Object.entries(attrs))s.setAttribute(k,v);parent.append(s);return s}
-const callouts=machine.anchors.map(a=>{
- const g=svg('g',{},art),line=svg('path',{fill:'none',stroke:'#586650','stroke-width':1},g),dot=svg('circle',{r:2.6,fill:'#bb582a',stroke:'#f6f0da','stroke-width':1},g),box=svg('rect',{height:21,rx:1,fill:'#f4f1e6','fill-opacity':.92,stroke:'#abb09a','stroke-width':.8},g),num=svg('text',{'font-size':10,'font-family':'monospace',fill:'#a75028'},g),text=svg('text',{'font-size':11,'font-family':'system-ui,sans-serif',fill:'#334536'},g);
- num.textContent=a.id;text.textContent=a.cn;return {g,line,dot,box,num,text};
-});
+const inspector=setupInspector(renderer,stage,()=>{previousFrame=null;keys.clear();resize();invalidate()});
+function openSection(mode='cut',num){
+ keys.clear();pressedPointers.clear();previousFrame=null;el('layer-panel').hidden=true;el('layers').setAttribute('aria-expanded','false');
+ inspector.open(machine,modelId,el('model-title').textContent,mode,num);
+}
+const callouts=makeCallouts(el('annotations'),num=>openSection('outside',num));
+callouts.set(exteriorParts(machine,modelId));
 const garage=setupGarage(id=>{
  if(!fleet.has(id))fleet.set(id,buildMachine(Boolean(renderer.isPaper),id));
- scene.remove(machine.root);machine=fleet.get(id);effects.useMachine(machine);machine.root.add(assemblyAxes);scene.add(machine.root);
- machine.anchors.forEach((a,i)=>{callouts[i].text.textContent=a.cn});
- setAim(turretDeg,barrelDeg);chassis(0,0);cameraUpdate();el('shot-notice').textContent='已就绪';
+ scene.remove(machine.root);machine=fleet.get(id);modelId=id;effects.useMachine(machine);scene.add(machine.root);
+ callouts.set(exteriorParts(machine,id));
+ setAim(turretDeg,barrelDeg);chassis(0);cameraUpdate();el('shot-notice').textContent='已就绪';
 },invalidate);
 garage.addEventListener('close',()=>keys.clear());
 function annotations(){
- const {w,h}=frameSize;art.style.display=el('layer-parts').checked&&camera!==seatCamera?'':'none';if(!el('layer-parts').checked||camera===seatCamera)return;
- machine.anchors.forEach((a,i)=>{
-   const c=callouts[i],pt=a.node.localToWorld(a.p.clone()).project(camera),sx=(.5+pt.x/2)*w,sy=(.5-pt.y/2)*h;
-   const compact=w<545,bw=i===0?87:102;
-   const right=i===0,ex=clamp(sx+(right?1:-1)*(compact?39:85),right?8:bw+8,right?w-bw-8:w-8);
-   const ey=clamp(sy+(i===0?-1:1)*(compact?40:61),compact?115:125,h-(compact?60:83));
-   if(sx<0||sx>w||sy<0||sy>h||controls.view==='top'&&i===1){c.g.style.display='none';return}c.g.style.display='';
-   const bx=right?ex:ex-bw;c.line.setAttribute('d','M'+sx+' '+sy+' L'+(ex+(right?-9:9))+' '+ey+' H'+ex);
-   for(const [key,val]of Object.entries({cx:sx,cy:sy}))c.dot.setAttribute(key,val);c.box.setAttribute('x',bx);c.box.setAttribute('y',ey-10.5);c.box.setAttribute('width',bw);
-   c.num.setAttribute('x',bx+6);c.text.setAttribute('x',bx+24);c.num.setAttribute('y',ey+3.5);c.text.setAttribute('y',ey+4);
- })
+ const show=el('layer-parts').checked&&camera!==seatCamera;el('annotations').hidden=!show;
+ if(show)callouts.draw(camera,frameSize.w,frameSize.h,false);
 }
+el('open-section').onclick=()=>openSection();
+el('layer-explode').onclick=()=>openSection('exploded');
 function canvasSize(canvas){
  const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=Math.min(devicePixelRatio||1,2);
  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
@@ -313,14 +299,14 @@ stage.addEventListener('wheel',e=>{invalidate();e.preventDefault();controls.zoom
 const keyMap={w:'w',s:'s',a:'a',d:'d',arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
 function beginDrive(k){if(drive!=='manual')setDrive('manual');if(paused)setPause(false);keys.add(k)}
 window.addEventListener('keydown',e=>{
- if(garage.open||guide.open||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('textarea,select'))return;
+ if(inspector.active||garage.open||guide.open||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('textarea,select'))return;
  if(e.target.matches('input')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Home','End'].includes(e.key))return;
  const k=e.key.toLowerCase();
  if(k==='f'){e.preventDefault();if(!e.repeat)fire();return}
  if(['i','k','j','l'].includes(k)){e.preventDefault();setAim(turretDeg+(k==='l'?3:k==='j'?-3:0),barrelDeg+(k==='i'?1:k==='k'?-1:0));return}
  if(keyMap[k]){e.preventDefault();beginDrive(keyMap[k]);return}
  if(e.repeat)return;if(k===' '){if(e.target.closest('button'))return;e.preventDefault();setPause(!paused)}
- else if(k==='e'&&camera!==seatCamera){invalidate();el('layer-explode').checked=!el('layer-explode').checked}else if(k==='n')next();else if(k==='?')guide.showModal();else if(['1','2','3','4'].includes(k))setView(['iso','side','top','seat'][Number(k)-1]);
+ else if(k==='e')openSection('exploded');else if(k==='n')next();else if(k==='?')guide.showModal();else if(['1','2','3','4'].includes(k))setView(['iso','side','top','seat'][Number(k)-1]);
 });
 window.addEventListener('keyup',e=>{if(keyMap[e.key.toLowerCase()])keys.delete(keyMap[e.key.toLowerCase()])});window.addEventListener('blur',()=>keys.clear());
 document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);beginDrive(b.dataset.key)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.key)});
@@ -333,18 +319,18 @@ document.addEventListener('visibilitychange',()=>{
 setTerrain(terrain);setPause(paused);setAim(0,3);resize();
 function frame(now){
  frameId=0;
- if(document.hidden||guide.open||garage.open){previousFrame=null;return}
+ if(document.hidden||guide.open||garage.open||inspector.active){previousFrame=null;return}
  const frameDt=previousFrame===null?0:clamp((now-previousFrame)/1000,0,.08);
  const refresh=needsRefresh,dt=paused?0:frameDt;
  needsRefresh=false;previousFrame=now;
- motion(dt);chassis(dt,frameDt);effects.update(frameDt,field,land);
+ motion(dt);chassis(dt);effects.update(frameDt,field,land);
  const targetsMoving=field.update(frameDt);cameraUpdate();revealCityVehicle();
- const separationGoal=el('layer-explode').checked?1:0;
- const animating=!paused||effects.active||targetsMoving||Math.abs(separation-separationGoal)>.001;
+ const animating=!paused||effects.active||targetsMoving;
  if(renderer.isPaper)renderer.draw(scene,camera,machine,land,{p,route,cursor,target,showRoute:nodes.visible,showContours:el('layer-contour').checked,field,effects,force:refresh||!animating});
  else renderer.render(scene,camera);
  if(!loading.hidden){
   loading.hidden=true;stage.setAttribute('aria-busy','false');el('system-status').textContent='系统在线';
+  if(location.hash==='#cutaway')requestAnimationFrame(()=>{if(!inspector.active&&!guide.open&&!garage.open)openSection()});
  }
  annotations();drawEjection();
  if(refresh||now-lastUI>100){telemetry();lastUI=now}

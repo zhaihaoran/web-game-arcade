@@ -95,3 +95,52 @@ html.drive-expanded{overflow:hidden}
  #garage-list button{padding:6px 7px;min-height:44px}#garage-list b{font-size:12px}#garage-list small{font-size:10px}
  .garage-file{padding:12px 14px 16px}#driving-screen #drive-strip{top:96px}
 }
+
+/* The inspection plate uses the same drawing paper as the driving sheet. */
+#open-section{background:var(--green);color:#fff8e5;border-color:var(--green)}#open-section:hover{background:#243b2f}
+#layer-explode{display:block;padding:6px 2px;color:var(--green);text-align:left;text-decoration:underline;text-underline-offset:3px}
+#annotations.part-pins,#section-pins{position:absolute;pointer-events:none;overflow:hidden}
+.part-pins>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.part-pins path{fill:none;stroke:#687465;stroke-width:.95;vector-effect:non-scaling-stroke}.part-pins circle{fill:#9f532f;stroke:#fff4d9;stroke-width:1}
+.part-pins .picked path{stroke:#b95c2b;stroke-width:1.6}.part-pins .picked circle{fill:#bc5725;stroke-width:1.5}
+.part-pin{position:absolute;left:0;top:0;pointer-events:auto;height:24px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+ padding:0 6px 0 4px;border:1px solid #a6ac94;background:#f6f3e8ed;font:11px var(--sans);box-shadow:0 1px 1px #34493610}
+.part-pin b{font:600 10px var(--mono);color:#a1532c}.part-pin[aria-pressed=true]{background:#f4dcc4;color:#483729;border-color:#ab643d}.part-pin:hover{background:#f3e1c9}
+.compact-pins .part-pin{width:29px;height:28px;justify-content:center;padding:0}.compact-pins .part-pin span{display:none}
+#inspection{width:min(1180px,96vw);max-width:none;max-height:94dvh;padding:0;box-shadow:0 18px 80px #20352e44;overscroll-behavior:contain}
+.section-header,.section-toolbar,.section-caption{display:flex;align-items:center;justify-content:space-between}
+.section-header{padding:14px 21px;background:var(--paper);border-bottom:1px solid var(--rule)}
+.section-header p{margin:0 0 2px;color:var(--orange);font:700 13px BarlowC,var(--mono);letter-spacing:.08em}
+.section-header h2{margin:0;font-size:24px;line-height:1.2}
+#section-close{display:flex;align-items:center;gap:9px;min-height:36px;padding:0 10px;border:1px solid var(--rule);font-size:13px}
+#section-close span{font-size:20px}.section-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(215px,22%,262px)}
+.section-figure{min-width:0;display:flex;flex-direction:column}
+.section-toolbar{border-bottom:1px solid var(--fine);padding:8px 12px;gap:6px;background:#eeeee3}
+.section-modes,.section-tools{display:flex;gap:3px}.section-modes button{border:1px solid var(--rule);padding:0 12px;min-height:34px;font-size:13px}
+.section-tools button{display:grid;place-items:center;width:33px;height:34px;border:1px solid var(--rule);font:18px var(--mono)}.section-tools svg{width:15px;height:15px}
+#section-stage{isolation:isolate;position:relative;overflow:hidden;touch-action:none;cursor:grab;height:clamp(360px,54vh,670px);flex:1 0 auto;
+ background-color:#f0efe2;background-image:linear-gradient(#7c8b7420 1px,transparent 1px),linear-gradient(90deg,#7c8b7420 1px,transparent 1px),linear-gradient(#7c8b7410 1px,transparent 1px),linear-gradient(90deg,#7c8b7410 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+#section-stage canvas,#section-pins{position:absolute;inset:0;width:100%;height:100%}
+#section-stage:active{cursor:grabbing}.section-caption{min-height:42px;padding:6px 13px;border-top:1px solid var(--rule);font-size:12px;color:var(--muted);gap:8px}
+#section-key,#spread-row{display:inline-flex;align-items:center;gap:7px}#section-key i{width:21px;height:4px;background:#ca7947}
+#spread{width:clamp(80px,12vw,150px);accent-color:var(--green)}#spread-value{font:11px var(--mono)}
+.section-gesture{margin-left:auto}.section-index{padding:15px 17px;border-left:1px solid var(--rule);background:#e9eadd;display:flex;flex-direction:column;gap:12px}
+.section-index h3,.section-index h4,.section-index p{margin:0}.section-index h3{font-size:14px}
+#part-detail{border-top:2px solid var(--green);border-bottom:1px solid var(--rule);padding:10px 0;min-height:97px}
+#part-number{color:#a35129;font:700 16px BarlowC,var(--mono);margin-right:7px}#part-name{display:inline;font-size:17px}#part-description{margin-top:5px;font-size:12px;line-height:1.6}
+#part-index{display:grid;align-content:start}#part-index button{min-height:32px;text-align:left;border-bottom:1px solid #c5c9b8;font-size:12px;padding:4px 7px}
+#part-index span{font:11px var(--mono);opacity:.85;margin-right:10px}p.section-note{margin-top:auto;font-size:11px;color:var(--muted)}
+@media(max-width:700px){
+ #inspection{width:97vw;max-height:95dvh}.section-header{padding:9px 12px}.section-header p{font-size:11px}.section-header h2{font-size:19px}
+ .section-layout{display:block}.section-toolbar{padding:5px 7px}.section-modes button{padding:0 8px}.section-tools button{width:30px}
+ #section-stage{height:clamp(220px,39dvh,370px)}.section-caption{min-height:34px;padding:4px 8px;font-size:10px}
+ .section-index{display:grid;grid-template-columns:1fr;border:0;border-top:1px solid var(--rule);padding:9px 12px;gap:5px}
+ .section-index h3{font-size:12px}#part-detail{min-height:0;padding:5px 0;border-bottom:0}#part-description{margin-top:2px;font-size:12px}
+ #part-index{grid-template-columns:repeat(3,1fr);gap:2px}#part-index button{font-size:11px;padding:4px 2px;min-height:30px}#part-index span{margin-right:3px}
+ .section-tools button,.section-modes button{min-height:35px}p.section-note{margin-top:3px}
+}
+@media(max-width:600px){#driving-screen #drive-strip{top:131px}}
+#part-focus{float:right;min-height:24px;padding:2px 5px;border:1px solid #99a58f;font-size:11px;color:var(--green)}
+#part-focus[aria-pressed=true]{color:var(--paper)}
+#part-description{clear:both;padding-top:3px}
+.part-pins .pin-halo{display:none}.part-pins .picked .pin-halo{display:block;fill:none;stroke:#b45b30;stroke-width:1.15}

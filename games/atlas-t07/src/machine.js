@@ -58,7 +58,8 @@ function box(p,x,y,z,w,h,d,c,e=false){return mesh(p,cached([w,h,d].join('/'),()=
 function cyl(p,x,y,z,r1,r2,h,c,axis='y',n=16){const o=mesh(p,cached([r1,r2,h,n].join(':'),()=>new T.CylinderGeometry(r1,r2,h,n)),c,x,y,z);if(axis==='x')o.rotation.z=-Math.PI/2;if(axis==='z')o.rotation.x=Math.PI/2;return o}
 function rod(p,a,b,r,c){const v=new T.Vector3(...a),w=new T.Vector3(...b),delta=w.clone().sub(v);const o=cyl(p,0,0,0,r,r,delta.length(),c,'y',8);o.position.copy(v).add(w).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());return o}
 function rings(p,levels,c){
-  const n=levels[0].length,vertices=[],idx=[];
+  p.userData.plateProfile??=levels;
+ const n=levels[0].length,vertices=[],idx=[];
   for(const ring of levels)for(const pt of ring)vertices.push(...pt);
   for(let r=0;r<levels.length-1;r++)for(let i=0;i<n;i++){const j=(i+1)%n,a=r*n+i,b=r*n+j;idx.push(a,b,b+n,a,b+n,a+n)}
   for(let i=1;i<n-1;i++){idx.push(0,i+1,i);const k=(levels.length-1)*n;idx.push(k,k+i,k+i+1)}

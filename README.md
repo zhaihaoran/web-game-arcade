@@ -4,7 +4,7 @@
 
 | 游戏 | 玩法 |
 | --- | --- |
-| [ATLAS T-07 · 履带地形试验场](https://zhaihaoran.github.io/web-game-arcade/games/atlas-t07/) | 在三种地形上自动巡航或手动驾驶，支持第一人称、部件分解与触屏操作。 |
+| [ATLAS T-07 · 履带地形试验场](https://zhaihaoran.github.io/web-game-arcade/games/atlas-t07/) | 五款车型、四种地形。可切换第一人称驾驶，也能打开[三维剖视图](https://zhaihaoran.github.io/web-game-arcade/games/atlas-t07/#cutaway)查看部件特写与分解图。 |
 | [余烬航线](https://zhaihaoran.github.io/web-game-arcade/games/ember-run/) | 驾驶回收艇穿越三段日蚀轨道，躲开碎片与离子波，回收信标后撤离。 |
 | [潮汐湾](https://zhaihaoran.github.io/web-game-arcade/games/tide-bay/) | 在手绘海港小镇里建房、扩建街区、飞行探索，进度保存在当前浏览器。 |
 
