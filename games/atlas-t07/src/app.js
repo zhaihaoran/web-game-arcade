@@ -13,6 +13,7 @@ import {exteriorParts} from './parts.js';
 import {buildMachine} from './machine.js';
 import {makeLand,buildNavigation,plotRoute,obstacleDistance,LIMIT} from './land.js';
 import {makeField,makeHorizon} from './field.js';
+import {setupImpactView} from './impact-view.js';
 import {makeEffects} from './effects.js';
 import {makePaperRenderer} from './paper-renderer.js';
 
@@ -34,6 +35,7 @@ try {
   renderer.setClearColor(0xeeeade,0);
 } catch { renderer=makePaperRenderer(); }
 stage.appendChild(renderer.domElement);
+const impactView=setupImpactView(renderer);
 scene.fog=new T.Fog(0xeeeade,25.5,44);
 const ambient=new T.HemisphereLight(0xfffcf0,0x93968b,1.8);scene.add(ambient);
 const sun=new T.DirectionalLight(0xfffaef,2.0);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:48});sun.shadow.normalBias=.025;sun.shadow.bias=-.00022;scene.add(sun,sun.target);
@@ -134,7 +136,7 @@ function setTerrain(mode){
   p.x=-8;p.z=1.6;p.a=-.09;p.speed=p.turn=0;
  }
  if(previousTerrain==='city'||mode==='city'){goalIndex=-1;next()}else if(target)setTarget(target,false);else next();
- lastMap=-1;el('shot-notice').textContent='已就绪';invalidate();
+ el('restore-field').disabled=true;lastMap=-1;el('shot-notice').textContent='已就绪';invalidate();
 }
 function coordinate(localX,localZ){return {x:p.x+Math.cos(p.a)*localX-Math.sin(p.a)*localZ,z:p.z+Math.sin(p.a)*localX+Math.cos(p.a)*localZ}}
 function heightAt(localX,localZ){const q=coordinate(localX,localZ);return land.he(q.x,q.z)}
@@ -247,7 +249,7 @@ function photograph(index){
  try{
   hidden.forEach(o=>o.visible=false);horizon.visible=true;faded.forEach(m=>{m.transparent=false;m.opacity=1;m.depthWrite=true;m.needsUpdate=true});
   scene.fog.near=28;scene.fog.far=85;renderer.setSize(w,h,false);drawScene(view,true);
-  ctx.fillStyle='#cfdcd3';ctx.fillRect(0,0,w,h);ctx.drawImage(renderer.domElement,0,0,w,h);
+  ctx.fillStyle=night.enabled?'#192d22':'#cfdcd3';ctx.fillRect(0,0,w,h);if(night.enabled)ctx.filter=getComputedStyle(renderer.domElement).filter;ctx.drawImage(renderer.domElement,0,0,w,h);
   return canvas.toDataURL('image/jpeg',.84);
  }finally{
   hidden.forEach((o,i)=>o.visible=was[i]);horizon.visible=wasHorizon;faded.forEach(m=>{m.transparent=true;m.opacity=.19;m.depthWrite=false;m.needsUpdate=true});
@@ -265,7 +267,7 @@ function restoreStage(){previousFrame=null;keys.clear();resize();invalidate()}
 const displayModel=displayFleet(Boolean(renderer.isPaper));
 const compare=setupComparison(renderer,displayModel,restoreStage);
 let priorNightView=null;
-const night=setupNight(scene,sun,ambient,()=>({field,land,horizon}),{
+const night=setupNight(scene,sun,ambient,()=>({field,land,horizon,city:terrain==='city'}),{
  enterView:()=>{if(!priorNightView)priorNightView={...controls,yaw:turretDeg,tilt:barrelDeg};controls.zoom=1;setView('seat');setAim(0,3)},
  exitView:()=>{
   if(!priorNightView)return;
@@ -280,15 +282,18 @@ const night=setupNight(scene,sun,ambient,()=>({field,land,horizon}),{
 const previews=new Map();
 function coursePreview(type){
  if(previews.has(type))return previews.get(type);
- const live=type===terrain&&land,ground=live?land:makeLand(type),props=live?field:makeField(ground,type);
+ const live=type===terrain&&!field.revision&&!land.revision;
+ const ground=live?land:makeLand(type),props=live?field:makeField(ground,type);
  const nav=live?navigation:buildNavigation(ground,props.obstacles);
+ let chart=ground.charts.chart;
+ if(live){const copy=document.createElement('canvas');copy.width=chart.width;copy.height=chart.height;copy.getContext('2d').drawImage(chart,0,0);chart=copy}
  const grid={cells:nav.cells,obstacles:nav.obstacles.map(({x,z,hx,hz,r})=>({x,z,hx,hz,r}))};
- const result={chart:ground.charts.chart,span:ground.span,start:{x:-8,z:0},buildings:props.buildings.map(({x,z,r,hx,hz})=>({x,z,r,hx,hz})),
+ const result={chart,span:ground.span,start:{x:-8,z:0},buildings:props.buildings.map(({x,z,r,hx,hz})=>({x,z,r,hx,hz})),
   snap:(a,b)=>plotRoute(grid,a,b).at(-1)};
  previews.set(type,result);if(!live){props.dispose();ground.dispose()}return result;
 }
 const course=setupCourse(scene,displayModel,{
- prepare:type=>{survey.leave();night.leave();if(type!==terrain)setTerrain(type)},
+ prepare:type=>{survey.leave();night.leave();if(type!==terrain||field.revision||land.revision)setTerrain(type)},
  place,navigate,park:()=>setPause(true),invalidate,preview:coursePreview,model:()=>modelId,terrain:()=>terrain,height:(x,z)=>land.he(x,z)
 });
 const survey=setupSurvey({
@@ -328,9 +333,9 @@ function drawMap(){
  const x=v=>w*.5+(v-cx)/units,y=v=>h*.5+(v-cz)/units;
  for(const b of field.buildings){
   const hw=b.hx?b.hx/units:3,hh=b.hz?b.hz/units:2.5;
-  ctx.fillStyle=b.hx?'#899388':'#65715e';ctx.fillRect(x(b.x)-hw,y(b.z)-hh,2*hw,2*hh);
+  ctx.fillStyle=b.broken?'#a99b84':b.hx?'#899388':'#65715e';ctx.fillRect(x(b.x)-hw,y(b.z)-hh,2*hw,2*hh);
  }
- for(const t of field.targets){ctx.beginPath();ctx.arc(x(t.x),y(t.z),2.6,0,Math.PI*2);ctx.strokeStyle=t.down?'#91947f':'#a7512f';ctx.lineWidth=1.1;ctx.stroke()}
+ for(const t of field.targets){ctx.beginPath();ctx.arc(x(t.x),y(t.z),2.6,0,Math.PI*2);ctx.strokeStyle=t.down||t.broken?'#91947f':'#a7512f';ctx.lineWidth=1.1;ctx.stroke()}
  if(survey.running){
   mapGaps(ctx,x,y,survey.step);
   ctx.beginPath();for(const [i,pt] of survey.trace.entries()){if(i)ctx.lineTo(x(pt[0]),y(pt[1]));else ctx.moveTo(x(pt[0]),y(pt[1]))}
@@ -379,6 +384,13 @@ el('layer-route').onchange=e=>{nodes.visible=e.target.checked;lastMap=-1};el('la
 el('angle').oninput=e=>setAim(turretDeg,+e.target.value);
 el('traverse').oninput=e=>setAim(+e.target.value,barrelDeg);
 el('fire').onclick=el('quick-fire').onclick=fire;
+function enterRange(){
+ survey.leave();night.leave();course.stop();setTerrain('city');place({x:-26,z:-31,a:0});
+ setDrive('manual');setView('seat');setAim(0,0);setPause(true);commands.close();
+ el('shot-notice').textContent='布景靶场已就绪';stage.focus({preventScroll:true});
+}
+el('range-enter').onclick=enterRange;
+el('restore-field').onclick=()=>{setTerrain(terrain);el('shot-notice').textContent='当前布景已复原'};
 const guide=el('guide');guide.addEventListener('close',invalidate);el('help').onclick=()=>guide.showModal();el('close-guide').onclick=()=>guide.close();guide.onclick=e=>{if(e.target===guide){const r=guide.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)guide.close()}};
 map.onclick=e=>{const r=map.getBoundingClientRect(),t={x:mapRect.cx+((e.clientX-r.left)/r.width-.5)*mapRect.ww,z:mapRect.cz+((e.clientY-r.top)/r.height-.5)*mapRect.hh};choosePoint(t)};
 const raycaster=new T.Raycaster();function groundPick(clientX,clientY){const r=stage.getBoundingClientRect();raycaster.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);const hit=raycaster.intersectObject(land.ground,false)[0];if(hit&&(controls.view!=='overview'||Math.max(Math.abs(hit.point.x),Math.abs(hit.point.z))<=LIMIT))choosePoint(hit.point)}
@@ -426,9 +438,15 @@ function frame(now){
  const frameDt=previousFrame===null?0:clamp((now-previousFrame)/1000,0,.08);
  const refresh=needsRefresh,dt=paused?0:frameDt;
  needsRefresh=false;previousFrame=now;
+ night.tickClock(dt);
+ const revision=field.revision+land.revision;
  motion(dt);chassis(dt);effects.update(frameDt,field,land);
+ if(revision!==field.revision+land.revision){
+  el('restore-field').disabled=false;navigation=buildNavigation(land,field.obstacles);setTarget(target,false);
+ }
  const targetsMoving=field.update(frameDt);cameraUpdate();revealCityVehicle();
  const animating=!paused||effects.active||targetsMoving;
+ impactView.draw(effects.impact,now,scene,machine,field,land,effects,night,course.ghostRoot);
  drawScene(camera,refresh||!animating);
  if(!loading.hidden){
   loading.hidden=true;stage.setAttribute('aria-busy','false');el('system-status').textContent='系统在线';
@@ -442,7 +460,7 @@ function frame(now){
 }
 
 function openLinkedView(){
- const hash=location.hash,views={'#overview':()=>setView('overview'),'#compare':()=>compare.open(),'#night':night.open,'#course':()=>course.open(),
+ const hash=location.hash,views={'#range':enterRange,'#nightvision':()=>night.setMode('night',false),'#overview':()=>setView('overview'),'#compare':()=>compare.open(),'#night':night.open,'#course':()=>course.open(),
   '#survey':survey.showBook,'#suspension':()=>openSection('motion'),'#cutaway':()=>openSection()};
  const open=hash.startsWith('#course=')?()=>course.open(hash.slice(8)):views[hash];
  if(!open)return;

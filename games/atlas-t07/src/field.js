@@ -49,6 +49,76 @@ function targetStand(land,root,x,z,index){
  const center=new T.Vector3(x,base.position.y+1.78,z);
  return {x,z,index,center,pivot,down:0};
 }
+function modelTarget(land,root,x,z,index,kind){
+ const base=new T.Group();base.position.set(x,land.he(x,z),z);root.add(base);
+ const ink=0x3c4846,wood=0xba986a,orange=0xde783f,cream=0xf2d59d;
+ box(base,0,.10,0,2.70,.20,2.30,0x817b65);
+ for(const side of [-1,1]){
+  box(base,side*1.16,.21,0,.16,.09,2.12,orange);
+  box(base,0,.21,side*.99,2.36,.09,.13,cream);
+ }
+ mergeParts(base);
+ const parts=[];
+ function loose(px,py,pz,end,spin){
+  const group=new T.Group();base.add(group);group.position.set(px,py,pz);
+  parts.push({group,origin:group.position.clone(),end:new T.Vector3(...end),spin:new T.Vector3(...spin)});
+  return group;
+ }
+ if(kind==='wheel'){
+  for(const side of [-1,1]){
+   const strut=loose(0,.79,side*.52,[.45,.22,side*1.15],[side*.95,.3,1.35]);
+   box(strut,0,0,0,.22,1.25,.18,wood);mergeParts(strut);
+  }
+  const wheel=loose(0,1.73,0,[1.55,.39,.65],[.25,.15,Math.PI*.5]);
+  const tread=part(wheel,new T.TorusGeometry(.72,.30,10,24),ink,0,0,0);tread.rotation.y=Math.PI/2;
+  for(const sign of [-1,1]){
+   for(const [off,r,c] of [[.06,.56,0x88968c],[.16,.40,orange],[.21,.23,cream],[.24,.11,ink]]){
+    cyl(wheel,sign*off,0,0,r,r,.12,c,20).rotation.z=Math.PI/2;
+   }
+  }
+  for(let i=0;i<20;i++){
+   const a=i*Math.PI/10;
+   box(wheel,0,Math.cos(a)*.97,Math.sin(a)*.97,.43,.095,.19,i%5?0x4e5550:cream).rotation.x=a;
+  }
+  mergeParts(wheel);
+ }else{
+  const hull=loose(0,1.23,0,[.25,.46,.35],[.24,.28,.16]);
+  box(hull,0,0,0,1.85,.67,2.92,0x8c9a8b);box(hull,-.95,.04,0,.05,.25,2.70,cream);
+  for(const side of [-1,1]){
+   const tread=loose(.04,.67,side*1.34,[side*.45,.23,side*1.88],[side*1.42,side*.24,.28]);
+   box(tread,0,0,0,2.12,.59,.31,ink);
+   for(let j=-1;j<2;j++)cyl(tread,j*.62,.015,side*.16,.23,.23,.11,wood,12).rotation.x=Math.PI/2;
+   mergeParts(tread);
+  }
+  const top=loose(0,1.99,0,[1.2,.45,-.85],[-.4,1.14,.78]);
+  box(top,0,0,0,1.06,.84,1.61,0x677c71);box(top,-.56,.02,0,.055,.72,1.48,orange);
+  for(const [x,r,c] of [[-.61,.36,cream],[-.66,.24,ink],[-.71,.11,orange]])cyl(top,x,.02,0,r,r,.05,c,24).rotation.z=Math.PI/2;
+  box(top,.61,.16,.24,.65,.16,.18,wood);box(top,0,.47,0,.62,.11,.80,cream);
+  mergeParts(hull);mergeParts(top);
+ }
+ const bounds=new T.Box3().setFromObject(base);
+ return {kind,index,x,z,center:bounds.getCenter(new T.Vector3()),bounds,parts,broken:false,age:0,down:0};
+}
+
+function ruinModel(b){
+ const root=new T.Group(),width=b.hx??b.r*.78,depth=b.hz??b.r*.69;
+ root.position.set(b.x,b.object.position.y,b.z);
+ box(root,0,.085,0,width*1.97,.17,depth*1.96,0x797367);
+ // Low jagged remnants and mixed fragments make the original footprint legible.
+ for(let i=0;i<27;i++){
+  const a=(i+1)*2.39996,ring=.29+.64*((i*7%13)/12);
+  const xx=Math.cos(a)*width*ring,zz=Math.sin(a)*depth*ring;
+  const w=.28+width*(i%4+1)*.13,h=.12+(i%5)*.064,d=.20+depth*(i%3+1)*.16;
+  const stone=box(root,xx,h*.55,zz,w,h,d,[0x977961,0xb6a28a,0x777a70,0xc4aa86][i%4]);
+  stone.rotation.set(.13*Math.sin(a),a,.20*Math.cos(a));
+ }
+ for(let i=0;i<4;i++){
+  const xx=(i-1.5)*width*.43,h=.38+(i%3)*.19;
+  box(root,xx,h/2,-depth*.80,width*.43,h,.20,0xb49c7c).rotation.z=(i%2-.5)*.13;
+ }
+ mergeParts(root);return root;
+}
+
 function cityBlock(group,buildings,obstacles,x,z,index){
  const facades=[0xc79e7f,0xb4b7a1,0xc9b99b,0xa6b9b0],awnings=[0x9c5841,0x57756e,0xb98c52,0x697e89];
  const style=index%4, floors=[2,3,2,4][style],w=[6.0,5.6,6.45,5.05][style],d=[5.3,6.1,4.7,5.4][style],height=.48+floors*1.50;
@@ -125,7 +195,7 @@ function cityBlock(group,buildings,obstacles,x,z,index){
  }
  mergeParts(house);
  const bounds=new T.Box3().setFromObject(house);
- const block={x,z,hx:w/2+.16,hz:d/2+.30,r:Math.hypot(w,d)/2,height:bounds.max.y,object:house,bounds};
+ const block={landmark:x===-8&&z===-8,x,z,hx:w/2+.16,hz:d/2+.30,r:Math.hypot(w,d)/2,height:bounds.max.y,object:house,bounds};
  buildings.push(block);obstacles.push(block);
  // Keep small street furniture separate from the building's collision volume.
  const lamp=new T.Group();lamp.position.set(x+w*.5+.55,0,z+d*.26);group.add(lamp);
@@ -149,7 +219,7 @@ function civicSquare(group,buildings,obstacles){
  cyl(monument,0,1.50,0,.70,.20,.25,0xd2c6a7,16);
  cyl(monument,0,1.82,0,.09,.15,.46,0x779c91,12);
  mergeParts(monument);
- const fountain={x:8,z:8,r:1.60,height:2.05,object:monument};buildings.push(fountain);obstacles.push(fountain);
+ const fountain={landmark:true,x:8,z:8,r:1.60,height:2.05,object:monument};buildings.push(fountain);obstacles.push(fountain);
  for(const dx of [-3.35,3.35]){
   const bench=new T.Group();bench.position.set(8+dx,0,8);group.add(bench);
   for(const dz of [-.64,.64])box(bench,0,.26,dz,.34,.50,.15,0x657668);
@@ -165,18 +235,54 @@ export function makeField(land,type){
    if(x===8&&z===8)civicSquare(group,buildings,obstacles);else cityBlock(group,buildings,obstacles,x,z,style);
   }
  }
- const placements=type==='city'?[]:type==='dune'?[[-7,12,0],[19,-11,1],[-22,-13,0],[9,23,0]]:type==='basalt'?[[-5,11,1],[17,-13,0],[-21,-12,0],[12,24,0]]:[[-5,12,0],[18,-10,1],[-21,-13,0],[10,24,1]];
+ const placements=type==='city'?[[5,-31,0]]:type==='dune'?[[-7,12,0],[19,-11,1],[-22,-13,0],[9,23,0]]:type==='basalt'?[[-5,11,1],[17,-13,0],[-21,-12,0],[12,24,0]]:[[-5,12,0],[18,-10,1],[-21,-13,0],[10,24,1]];
  placements.forEach(([x,z,style],i)=>{
   const o=new T.Group();o.position.set(x,land.he(x,z)-.06,z);o.rotation.y=.4+i*.83;
   style?tower(o):cabin(o,type);if(!style){crate(o,-2.08,.85,.64);crate(o,-2.57,.45,.42)}
-  mergeParts(o);group.add(o);const r=style?1.25:2.3;obstacles.push({x,z,r});buildings.push({x,z,r,height:style?3.58:2.45,base:o.position.y,object:o})
+  if(type==='city')o.scale.y=1.65;mergeParts(o);group.add(o);const r=style?1.25:2.3;const b={x,z,r,height:style?3.58:2.45,base:o.position.y,object:o};obstacles.push(b);buildings.push(b)
  });
- const coords=type==='city'?[[12,.2],[-15,11],[18,-4],[-3,-20],[3,18],[30,19],[-24,3]]:[[7,.30],[15,-5],[5,13],[-14,2],[-8,-15],[20,15],[-21,17]];coords.forEach(([x,z],i)=>{const t=targetStand(land,group,x,z,i+1);targets.push(t);obstacles.push({x,z,r:.82})});
+ const coords=type==='city'?[[12,.2],[-15,11],[18,-4],[-3,-20],[3,18],[30,19],[-24,3]]:[[7,.30],[15,-5],[5,13],[-14,2],[-8,-15],[20,15],[-21,17]];
+ if(type==='city')coords.push([-15,-31],[-7,-31]);
+ coords.forEach(([x,z],i)=>{
+  const kind=i===7||i===4?'wheel':i===8||i===5?'tank':null;
+  const t=kind?modelTarget(land,group,x,z,i+1,kind):targetStand(land,group,x,z,i+1);
+  t.obstacle={x,z,r:kind==='tank'?1.41:kind==='wheel'?1.05:.82};targets.push(t);obstacles.push(t.obstacle);
+ });
  for(const b of buildings)b.bounds??=new T.Box3().setFromObject(b.object);
  land.stones.push(...obstacles);
+ let revision=0;
+ function removeObstacle(o){
+  for(const list of [obstacles,land.stones]){const index=list.indexOf(o);if(index!==-1)list.splice(index,1)}
+  revision++;
+ }
+ function breakBuilding(b){
+  if(b.landmark||b.broken)return false;
+  b.broken=true;b.age=0;b.startScale=b.object.scale.y;b.ruin=ruinModel(b);group.add(b.ruin);removeObstacle(b);
+  return true;
+ }
+ function hitTarget(t){
+  if(t.broken||t.down>0)return false;
+  if(t.kind){t.broken=true;removeObstacle(t.obstacle)}else t.down=3.8;
+  return true;
+ }
  function update(dt){
   let moving=false;
+  for(const b of buildings){
+   if(!b.broken||!b.object.visible)continue;
+   b.age+=dt;const f=Math.min(1,b.age/.58);
+   b.object.scale.y=b.startScale*(1-.98*f*f);b.object.rotation.z=.11*f;b.object.visible=f<1;moving=true;
+  }
   for(const t of targets){
+   if(t.kind){
+    if(!t.broken||t.age>=1.05)continue;
+    t.age+=dt;const f=Math.min(1,t.age/1.05),ease=1-(1-f)**2;
+    for(const piece of t.parts){
+     piece.group.position.lerpVectors(piece.origin,piece.end,ease);
+     piece.group.position.y+=Math.sin(f*Math.PI)*.92;
+     piece.group.rotation.set(piece.spin.x*ease,piece.spin.y*ease,piece.spin.z*ease);
+    }
+    moving=true;continue;
+   }
    t.down=Math.max(0,t.down-dt);
    const pose=t.down>.55?-1.40:0;
    const next=T.MathUtils.damp(t.pivot.rotation.x,pose,10,dt);
@@ -185,7 +291,7 @@ export function makeField(land,type){
   }
   return moving;
  }
- return {group,targets,buildings,obstacles,update,dispose(){group.traverse(o=>{o.geometry?.dispose();if(o.material?.vertexColors)o.material.dispose()})}};
+ return {group,targets,buildings,obstacles,update,hitTarget,breakBuilding,get revision(){return revision},dispose(){group.traverse(o=>{o.geometry?.dispose();if(o.material?.vertexColors)o.material.dispose()})}};
 }
 export function makeHorizon(){
  const group=new T.Group();for(let k=0;k<2;k++){const pts=[],indices=[],n=112;

@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f4f1e7">
 <meta name="description" content="在履带地形实验室切换五辆坦克，驶过城市街区、丘陵、沙丘和砾原，观察开火与地形命中效果。">
 <title>ATLAS T-07 · 履带地形实验室</title>
-<link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./workspace.css">
+<link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./workspace.css?v=3">
 </head>
 <body>
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -88,6 +88,7 @@
                   <button data-terrain="basalt" aria-pressed="false"><svg><use href="#icon-rock"/></svg>砾原</button>
                   <button data-terrain="city" aria-pressed="false"><svg><use href="#icon-city"/></svg>城市</button>
                 </div>
+                <label class="lighting-setting" for="light-mode">场地光照<select id="light-mode"><option value="auto">自动昼夜</option><option value="day">白天</option><option value="night">夜晚 · 自动夜视</option></select></label>
                 <div class="data-line"><span>里程 <b id="odo">0</b> m</span><span>俯仰 <b id="pitch">0</b>°</span><span>用时 <b id="clock">00:00</b></span>
                 </div>
                 <div class="relief" id="relief"><span>前方地形剖面</span>
@@ -104,6 +105,7 @@
                 <div class="fire-row">
                   <button id="fire" aria-label="开炮 F"><svg><use href="#icon-pulse"/></svg>开炮 <kbd>F</kbd></button><span id="shot-notice" aria-live="polite">已就绪</span>
                 </div><small id="shot-count">发射 0 · 中靶 0</small>
+                <div class="range-actions"><button id="range-enter" data-dismiss>进入布景靶场</button><button id="restore-field" data-dismiss disabled>复原布景</button></div>
               </div>
             </section>
           </div>
@@ -128,11 +130,12 @@
             </section>
           </div>
         </nav>
-        <div class="bar-end"><span id="terrain-name">丘陵</span><i></i>
+        <div class="bar-end"><small id="vision-state" role="status" hidden>夜视</small><span id="terrain-name">丘陵</span><i></i>
           <button id="expand-drive" aria-label="放大驾驶" title="放大驾驶" aria-haspopup="dialog" aria-expanded="false" aria-controls="driving-screen"><svg aria-hidden="true"><use href="#icon-expand"/></svg></button>
         </div>
       </div>
       <div class="scene-well">
+        <figure id="impact-view" hidden><figcaption>命中镜头 <b id="impact-label"></b></figcaption><canvas width="266" height="150" aria-label="刚才命中位置的近景"></canvas></figure>
         <div id="stage" aria-busy="true" tabindex="0" aria-label="可拖动旋转或使用方向键驾驶的坦克模型">
         </div>
         <div class="paper-grid">
@@ -244,5 +247,5 @@
 <li><b>03</b><div><strong>喷泉广场</strong><p>在广场南侧采集三个方向的环视影像。</p></div><small></small></li></ol>
 <div id="field-album"></div><fieldset id="field-start-drive"><legend>出发方式</legend><label><input type="radio" name="field-drive" value="auto" checked> 自动巡航</label><label><input type="radio" name="field-drive" value="manual"> 手动驾驶</label></fieldset><footer class="book-actions"><button id="field-primary">领取并出发</button><button id="field-book-replay" hidden>查看悬挂回放</button><button id="field-suspend" hidden>暂停委托</button><button id="field-restart" hidden>重新测绘</button></footer></div></dialog>
 <dialog id="field-camera" aria-labelledby="field-photo-title"><header class="book-head"><div><small id="field-photo-count"></small><h2 id="field-photo-title">钟楼立面</h2></div><button id="field-camera-close" aria-label="收起取景器">×</button></header><div class="survey-viewfinder"><img id="field-photo" alt="现场取景"><i></i></div><div class="book-actions"><button id="field-shutter">按下快门</button></div></dialog>
-<dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><small>OPERATOR MANUAL</small><button aria-label="关闭" id="close-guide">×</button></div><h2 id="guide-title">操作指南</h2><dl><dt>退出放大驾驶</dt><dd>Esc 或右上角缩小按钮</dd><dt>环绕观察</dt><dd>拖动画面</dd><dt>缩放模型</dt><dd>滚轮或双指捏合</dd><dt>指定航点</dt><dd>双击地面，或在全局视角点选</dd><dt>前进 / 后退</dt><dd>W / S 或 ↑ / ↓</dd><dt>左转 / 右转</dt><dd>A / D 或 ← / →</dd><dt>开炮 / 抛壳</dt><dd>F 或「开炮」按钮</dd><dt>调整炮管俯仰</dt><dd>I / K 或俯仰滑杆</dd><dt>旋转炮塔</dt><dd>J / L 或回转滑杆</dd><dt>车内环顾</dt><dd>第一人称下拖动画面</dd><dt>暂停 / 继续</dt><dd>空格</dd><dt>下一个航点</dt><dd>N</dd><dt>领取城市委托</dt><dd>任务 → 旧城测绘线</dd><dt>悬挂慢动作</dt><dd>车辆 → 结构图鉴 → 悬挂运转</dd><dt>观察车内结构</dt><dd>车辆 → 结构图鉴 → 部件特写</dd><dt>打开 / 关闭分解图</dt><dd>E 或结构图鉴 → 分解图</dd><dt>切换视角</dt><dd>视图菜单或数字键 1–5</dd></dl><p>橙白圆盘是可复位的试验靶。命中后靶面会翻倒，稍后自动立起。</p></dialog>
-<script defer src="./atlas.js?v=2"></script></body></html>
+<dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><small>OPERATOR MANUAL</small><button aria-label="关闭" id="close-guide">×</button></div><h2 id="guide-title">操作指南</h2><dl><dt>退出放大驾驶</dt><dd>Esc 或右上角缩小按钮</dd><dt>环绕观察</dt><dd>拖动画面</dd><dt>缩放模型</dt><dd>滚轮或双指捏合</dd><dt>指定航点</dt><dd>双击地面，或在全局视角点选</dd><dt>前进 / 后退</dt><dd>W / S 或 ↑ / ↓</dd><dt>左转 / 右转</dt><dd>A / D 或 ← / →</dd><dt>开炮 / 抛壳</dt><dd>F 或「开炮」按钮</dd><dt>调整炮管俯仰</dt><dd>I / K 或俯仰滑杆</dd><dt>旋转炮塔</dt><dd>J / L 或回转滑杆</dd><dt>车内环顾</dt><dd>第一人称下拖动画面</dd><dt>暂停 / 继续</dt><dd>空格</dd><dt>下一个航点</dt><dd>N</dd><dt>领取城市委托</dt><dd>任务 → 旧城测绘线</dd><dt>悬挂慢动作</dt><dd>车辆 → 结构图鉴 → 悬挂运转</dd><dt>观察车内结构</dt><dd>车辆 → 结构图鉴 → 部件特写</dd><dt>打开 / 关闭分解图</dt><dd>E 或结构图鉴 → 分解图</dd><dt>切换视角</dt><dd>视图菜单或数字键 1–5</dd></dl><p>圆靶会自动立起，车轮靶和坦克模型靶可击碎。驾驶 → 炮塔可进入布景靶场或复原当前场地。驾驶 → 地形可切换昼夜，夜间自动启用夜视。</p></dialog>
+<script defer src="./atlas.js?v=3"></script></body></html>

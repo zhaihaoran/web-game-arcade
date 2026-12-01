@@ -47,3 +47,15 @@ main{max-width:1710px;padding:clamp(12px,2vw,27px) clamp(10px,2.8vw,45px);margin
 .survey-title .key-goal::before{background:#b2502a;border-radius:1px;transform:rotate(45deg)}
 .drawing:has(#layer-route:not(:checked)) .key-goal{display:none}
 .scene-well:has(:is(#field-hud,#night-hud,#course-hud):not([hidden])) #quick-fire{display:none}
+.lighting-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:12px;color:#475b49}
+.lighting-setting select{max-width:68%;padding:5px 8px;border:1px solid #bdc8b6;border-radius:5px;color:#33503b;background:#fbfaf3;font:inherit}
+.range-actions{display:flex;gap:6px;border-top:1px solid #d4dbcd;margin-top:10px;padding-top:9px}
+.range-actions button{flex:1;min-height:31px;border:1px solid #b4c1ac;border-radius:5px;font-size:12px}
+#vision-state{font:600 10px var(--sans);letter-spacing:.06em;color:#37634c;background:#dfebd9;border:1px solid #b3c9b0;border-radius:4px;padding:3px 5px;white-space:nowrap}
+.after-dark #stage canvas,.after-dark #impact-view canvas{filter:grayscale(1) brightness(1.65) contrast(1.09) sepia(.88) hue-rotate(55deg) saturate(1.4)}
+.after-dark #stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#112e222e 82%,#0d251d66),repeating-linear-gradient(transparent 0 3px,#193c2412 3px 4px)}
+#impact-view{margin:0;position:absolute;pointer-events:none;z-index:3;right:14px;top:14px;width:clamp(148px,23vw,266px);border:1px solid #889480;border-radius:8px;overflow:hidden;background:#eee9d8;box-shadow:0 4px 16px #2633262c}
+#impact-view canvas{display:block;width:100%;height:auto}#impact-view figcaption{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#31483d;color:#faf4dc;padding:5px 7px;font:11px var(--sans)}
+#impact-view b{font-weight:550;color:#f0ce9e}.after-dark #impact-view{background:#162d26}
+@media(max-width:540px){#impact-view{top:auto;bottom:111px;right:9px;width:min(40vw,162px)}#impact-view figcaption{font-size:9px}.scene-well:has(#impact-view:not([hidden])) #eject-watch{visibility:hidden}}
+@media(max-height:460px) and (orientation:landscape){#impact-view{top:6px;right:8px;width:138px}#impact-view figcaption{font-size:9px}}

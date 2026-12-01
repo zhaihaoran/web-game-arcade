@@ -26,8 +26,8 @@ export function makePaperRenderer(){
     ctx.drawImage(src,(w-size)/2,(h-size)/2,size,size);
     for(const b of field.buildings){
      const x=w/2+b.x*scale,y=h/2+b.z*scale,dx=(b.hx??b.r*.72)*scale,dz=(b.hz??b.r*.64)*scale;
-     ctx.fillStyle='#7f8a76';ctx.fillRect(x-dx,y-dz,2*dx,2*dz);
-     ctx.fillStyle='#adb29c';ctx.fillRect(x-dx+1,y-dz+1,Math.max(1,2*dx-2),Math.max(1,2*dz-2));
+     ctx.fillStyle=b.broken?'#8f7962':'#7f8a76';ctx.fillRect(x-dx,y-dz,2*dx,2*dz);
+     ctx.fillStyle=b.broken?'#b09b81':'#adb29c';ctx.fillRect(x-dx+1,y-dz+1,Math.max(1,2*dx-2),Math.max(1,2*dz-2));
     }
     if(state.night.enabled){ctx.fillStyle='#172c4c75';ctx.fillRect((w-size)/2,(h-size)/2,size,size)}
     return;
@@ -82,7 +82,7 @@ export function makePaperRenderer(){
      if(pt[2]<-1||pt[2]>1)return;
      const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
      const edge=pos.clone().addScaledVector(right,o.scale.x*.5),r=Math.abs(visible(edge.x,edge.y,edge.z)[0]-pt[0]);
-     if(r>.1)faces.push([null,pt[2],o.material.color.getStyle(),o.material.opacity,pt,r]);return;
+     if(r>.1)faces.push([null,pt[2],o.material.color.getStyle(),o.material.opacity,pt,r,o.material.map?.userData.fireFrame?o.material.map.image:null]);return;
     }
     if(!o.isMesh||o.userData.fineTrackDetails||o.material.map&&!o.material.vertexColors)return;
     const center=o.getWorldPosition(v);if(drawRoot===fieldGroup&&Math.hypot(center.x-p.x,center.z-p.z)>(perspective?45:23))return;const tris=triangleData(o.geometry),instances=o.isInstancedMesh?o.count:1;
@@ -99,9 +99,10 @@ export function makePaperRenderer(){
      }
     }
    });
-   faces.sort((a,b)=>b[1]-a[1]);for(const [pts,,fill,alpha,pt,r]of faces){
+   faces.sort((a,b)=>b[1]-a[1]);for(const [pts,,fill,alpha,pt,r,texture]of faces){
     ctx.globalAlpha=alpha;
     if(!pts){
+     if(texture){ctx.drawImage(texture,pt[0]-r,pt[1]-r,2*r,2*r);continue}
      const g=ctx.createRadialGradient(pt[0],pt[1],0,pt[0],pt[1],r);
      g.addColorStop(0,fill);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(pt[0]-r,pt[1]-r,2*r,2*r);continue;
     }

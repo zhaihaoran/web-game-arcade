@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {makeCraterSurface} from './craters.js';
 import {bump,bumpHeight} from './suspension.js';
 
 export const LIMIT=32;
@@ -80,7 +81,7 @@ function makeChart(type){
 }
 function groundTexture(chart){const tex=new T.CanvasTexture(chart);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex}
 export function makeLand(type){
- const mode=terrainModes[type],random=seeded(mode.seed+18),he=(x,z)=>elevation(type,x,z),group=new T.Group(),charts=makeChart(type);
+ const mode=terrainModes[type],random=seeded(mode.seed+18),surface=makeCraterSurface(extent,192,(x,z)=>elevation(type,x,z)),he=surface.height,group=new T.Group(),charts=makeChart(type);
  const geo=new T.PlaneGeometry(span,span,192,192);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position,uv=geo.attributes.uv;
  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,he(x,z));uv.setXY(i,(x+extent)/span,1-(z+extent)/span)}
  geo.computeVertexNormals();const textures=[groundTexture(charts.surface)];
@@ -95,7 +96,7 @@ export function makeLand(type){
    gridPoints.push(a,he(a,b)+.016,b,a,he(a,b+.5)+.016,b+.5,b,he(b,a)+.016,a,b+.5,he(b+.5,a)+.016,a)
  }
  const gridGeo=new T.BufferGeometry();gridGeo.setAttribute('position',new T.Float32BufferAttribute(gridPoints,3));
- group.add(new T.LineSegments(gridGeo,new T.LineBasicMaterial({color:0x8c947c,transparent:true,opacity:.19,depthWrite:false})));
+ const grid=new T.LineSegments(gridGeo,new T.LineBasicMaterial({color:0x8c947c,transparent:true,opacity:.19,depthWrite:false}));group.add(grid);
  const stones=[],scratch=new T.Object3D();const rockGeometry=new T.IcosahedronGeometry(1,0),rocks=new T.InstancedMesh(rockGeometry,new T.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),mode.rocks*4);
  let total=0;
  for(let i=0;i<mode.rocks;i++){
@@ -108,7 +109,9 @@ export function makeLand(type){
   }
  }
  rocks.count=total;rocks.castShadow=true;rocks.receiveShadow=true;group.add(rocks);
- return {group,ground,charts:{chart:charts.chart,plain:charts.plain},stones,he,extent,span,setContours(on){contours.visible=on},dispose(){group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});textures.forEach(t=>t.dispose())}};
+ return {group,ground,charts:{chart:charts.chart,plain:charts.plain},stones,he,extent,span,get revision(){return surface.revision},
+  crater(x,z){surface.dent(x,z,geo,[...contours.children,grid],[charts.chart,charts.plain]);if(!ground.material.vertexColors){ground.material.vertexColors=true;ground.material.needsUpdate=true}},
+  setContours(on){contours.visible=on},dispose(){group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});textures.forEach(t=>t.dispose())}};
 }
 export function obstacleDistance(o,x,z){
  if(!o.hx)return Math.hypot(x-o.x,z-o.z)-o.r;

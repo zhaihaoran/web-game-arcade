@@ -45,13 +45,14 @@ export function setupNight(scene,sun,ambient,landscape,actions){
   const mat=new T.MeshBasicMaterial({map:texture,color,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2});
   const o=new T.Mesh(plane,mat);o.rotation.x=-Math.PI/2;o.position.set(x,.048,z);o.scale.set(width,length,1);parent.add(o);return o;
  }
+ const signs=new T.Group();world.add(signs);
  const headlights=new T.Group();world.add(headlights);
  pool(headlights,5.2,0,9,3.9,0xffdeb1,.7);
  const lamp=new T.SpotLight(0xffe6b9,54,15,.46,.68,1.2);lamp.position.set(1.85,1.04,0);lamp.target.position.set(9,0,0);headlights.add(lamp,lamp.target);
  const lensGeo=new T.SphereGeometry(.11,8,5),lensMat=new T.MeshBasicMaterial({color:0xffebbd});
  for(const z of [-.68,.68]){const bulb=new T.Mesh(lensGeo,lensMat);bulb.position.set(1.97,1.05,z);headlights.add(bulb)}
  for(const [i,b] of beacons.entries()){
-  const sign=new T.Group();sign.position.set(b.sx,0,b.sz);sign.rotation.y=Math.atan2(b.x-b.sx,b.z-b.sz);world.add(sign);
+  const sign=new T.Group();sign.position.set(b.sx,0,b.sz);sign.rotation.y=Math.atan2(b.x-b.sx,b.z-b.sz);signs.add(sign);
   const stem=new T.Mesh(new T.BoxGeometry(.085,1.45,.085),new T.MeshStandardMaterial({color:0x76878a}));stem.position.y=.72;sign.add(stem);
   const material=new T.MeshBasicMaterial({map:plaqueTexture(i),color:0x334744,side:T.DoubleSide});
   const plate=new T.Mesh(plane,material);plate.position.y=1.62;plate.scale.set(.91,1,1);sign.add(plate);placards.push(plate);
@@ -72,10 +73,12 @@ export function setupNight(scene,sun,ambient,landscape,actions){
    for(const sign of [-1,1]){
     const window=new T.Mesh(plane,new T.MeshBasicMaterial({color:0xffc686,transparent:true,opacity:.72,side:T.DoubleSide}));
     window.position.set(b.x-w*.31,1.08,b.z+sign*(d/2+.23));window.scale.set(.72,.48,1);cityLights.add(window);
-    const streak=pool(cityLights,window.position.x,window.position.z+sign*1.3,.82,3.7,0xe8a76b,.44);shopLights.push({window,streak});
+    const streak=pool(cityLights,window.position.x,window.position.z+sign*1.3,.82,3.7,0xe8a76b,.44);shopLights.push({window,streak,building:b});
    }
   }
  }
+ let patrol=false,phase=0,setting='auto',litField=null;
+ try{const saved=localStorage.getItem('fieldworks.lighting.v1');if(['day','night'].includes(saved))setting=saved}catch{}
  let enabled=false,head=false,running=false,step=0,elapsed=0,ready=false,complete=false;
  try{complete=localStorage.getItem(logKey)==='complete'}catch{}
  const moonlight=new T.Color(0x99b7e4),sky=new T.Color(0x172c3c),dusk=new T.Color(0x9c8180),hemiDay=ambient.color.clone(),groundDay=ambient.groundColor.clone(),sunDay=sun.color.clone();
@@ -88,25 +91,52 @@ export function setupNight(scene,sun,ambient,landscape,actions){
   el('night-start').textContent=running?'继续寻标':complete?'再巡一次':'开始寻标';
  }
  function hud(){
-  el('night-hud').hidden=el('night-end').hidden=!enabled;
+  el('night-hud').hidden=!patrol;el('night-end').hidden=!enabled;
   el('night-lamp').setAttribute('aria-pressed',String(head));el('night-lamp').textContent=head?'关闭车灯':'打开车灯';
   el('night-read').hidden=!running||!ready;el('night-read').disabled=!ready;
   el('night-hint').textContent=running?(step+1)+'/3 · '+beacons[step].name+'牌'+(ready?' · 已照亮':''):complete?'夜巡完成':'旧城夜景';
  }
  function toggleLamp(value){head=value;headlights.visible=head;update(0,lastPose);hud();actions.invalidate()}
+ function setDark(value){
+  const {land,field,horizon,city}=landscape();
+  if(!land||enabled===value&&(!value||litField===field))return;
+  enabled=value;litField=value?field:null;world.visible=value;
+  document.querySelector('.drawing').classList.toggle('after-dark',value);
+  el('vision-state').hidden=!value;
+  if(value){
+   signs.visible=city;
+   if(city)installLights(field);
+   if(cityLights)cityLights.visible=city;
+   if(!patrol)head=false;headlights.visible=head;
+   if(city)land.ground.material.roughness=.31;
+   horizon.children.forEach((mesh,i)=>mesh.material.color.setHex(i?0x263c46:0x354958));
+   scene.background=dusk.clone();elapsed=patrol?0:4;update(0,lastPose);
+  }else{
+   scene.background=null;scene.fog.color.setHex(0xeeeade);sun.intensity=2;sun.color.copy(sunDay);
+   ambient.intensity=1.8;ambient.color.copy(hemiDay);ambient.groundColor.copy(groundDay);
+   land.ground.material.roughness=1;horizon.children.forEach((mesh,i)=>mesh.material.color.setHex(i?0xb7b7a1:0xc9c8b6));
+  }
+  hud();actions.invalidate();
+ }
  function leave(){
-  if(!enabled)return;enabled=running=ready=false;world.visible=false;
-  scene.background=null;scene.fog.color.setHex(0xeeeade);sun.intensity=2;sun.color.copy(sunDay);ambient.intensity=1.8;ambient.color.copy(hemiDay);ambient.groundColor.copy(groundDay);
-  const {land,horizon}=landscape();land.ground.material.roughness=1;
-  horizon.children.forEach((mesh,i)=>mesh.material.color.setHex(i?0xb7b7a1:0xc9c8b6));document.querySelector('.drawing').classList.remove('after-dark');
-  el('night-hud').hidden=el('night-end').hidden=true;actions.exitView();actions.invalidate();
+  const wasPatrol=patrol;patrol=running=ready=false;
+  setDark(false);hud();if(wasPatrol)actions.exitView();
+ }
+ function tickClock(dt){
+  if(!patrol)phase=(phase+dt)%100;
+  setDark(patrol||setting==='night'||(setting==='auto'&&phase>=55));
+ }
+ function setMode(value,remember=true){
+  if(!['auto','day','night'].includes(value))return;
+  setting=value;el('light-mode').value=value;
+  if(remember)try{localStorage.setItem('fieldworks.lighting.v1',value)}catch{}
+  if(patrol&&value!=='night'){leave();actions.free()}
+  tickClock(0);actions.invalidate();
  }
  function begin(mission){
   if(running&&mission){dialog.close();return}
-  actions.prepare();const {field,land}=landscape();installLights(field);land.ground.material.roughness=.31;
-  landscape().horizon.children.forEach((mesh,i)=>mesh.material.color.setHex(i?0x263c46:0x354958));
-  enabled=true;running=mission;step=0;ready=false;elapsed=0;scene.background=dusk.clone();world.visible=true;
-  document.querySelector('.drawing').classList.add('after-dark');dialog.close();toggleLamp(false);
+  actions.prepare();patrol=true;running=mission;step=0;ready=false;setDark(true);
+  dialog.close();toggleLamp(false);
   actions.enterView();actions.place(origin);actions.navigate(mission?beacons[0]:{x:8,z:-16},'auto');update(0,origin);updateBook();hud();
  }
  function update(dt,p){
@@ -116,7 +146,7 @@ export function setupNight(scene,sun,ambient,landscape,actions){
   ambient.intensity=1.15-.40*f;ambient.color.setHex(0xb6c9eb);ambient.groundColor.setHex(0x52697d);
   sun.color.setHex(0xf0c5a9).lerp(moonlight,f);sun.intensity=.95-.57*f;
   lights.forEach(({bulb,reflection},i)=>{const on=f>=i/(lights.length+2);bulb.visible=reflection.visible=on});
-  shopLights.forEach(({window,streak},i)=>{window.visible=streak.visible=f>=(i%9)/12});
+  shopLights.forEach(({window,streak,building},i)=>{window.visible=streak.visible=!building.broken&&f>=(i%9)/12});
   headlights.position.set(p.x,landscape().land.he(p.x,p.z)+.022,p.z);headlights.rotation.y=-p.a;
   let canRead=false;
   for(const [i,b] of beacons.entries()){
@@ -141,12 +171,13 @@ export function setupNight(scene,sun,ambient,landscape,actions){
   ctx.fillStyle='rgba(12,29,54,'+(.38+.18*Math.min(1,elapsed/4))+')';ctx.fillRect(0,0,w,h);
   const project=(x,y,z)=>{const v=new T.Vector3(x,y,z).project(camera);return v.z>-1&&v.z<1?[(v.x+1)*w/2,(1-v.y)*h/2]:null};
   const glow=(pt,r,alpha)=>{if(!pt||r<.1)return;const g=ctx.createRadialGradient(...pt,0,...pt,r);g.addColorStop(0,'rgba(255,213,140,'+alpha+')');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(pt[0]-r,pt[1]-r,2*r,2*r)};
-  for(const {x,z,bulb} of lights)if(bulb.visible&&Math.hypot(x-p.x,z-p.z)<22)glow(project(x,2.46,z),10,.8);
+  if(landscape().city)for(const {x,z,bulb} of lights)if(bulb.visible&&Math.hypot(x-p.x,z-p.z)<22)glow(project(x,2.46,z),10,.8);
   if(head)glow(project(p.x+5*Math.cos(p.a),.15,p.z+5*Math.sin(p.a)),Math.max(20,h*.12),.48);
   if(running){const b=beacons[step],pt=project(b.sx,1.6,b.sz);if(pt&&Math.hypot(b.sx-p.x,b.sz-p.z)<12){ctx.save();ctx.translate(...pt);const top=project(b.sx,2.12,b.sz),scale=Math.max(.11,Math.min(.65,top?Math.abs(top[1]-pt[1])/48:.16));ctx.scale(scale,scale);ctx.fillStyle=ready?'#29423f':'#303d42';ctx.fillRect(-49,-46,98,92);ctx.globalAlpha=ready?1:.32;drawEmblem(ctx,step);ctx.restore()}}
  }
  el('night-enter').onclick=open;el('night-close').onclick=()=>dialog.close();el('night-start').onclick=()=>begin(true);
  el('night-roam').onclick=()=>begin(false);el('night-lamp').onclick=()=>toggleLamp(!head);el('night-read').onclick=stamp;
- el('night-end').onclick=()=>{leave();actions.free()};dialog.addEventListener('close',actions.invalidate);
- return {open,leave,update,paper,get group(){return world},get enabled(){return enabled},get active(){return running},get modal(){return dialog.open},get goal(){return running?beacons[step]:null}};
+ el('light-mode').value=setting;el('light-mode').onchange=e=>setMode(e.target.value);
+ el('night-end').onclick=()=>setMode('day');dialog.addEventListener('close',actions.invalidate);
+ return {open,leave,update,paper,setMode,tickClock,get group(){return world},get enabled(){return enabled},get active(){return running},get modal(){return dialog.open},get goal(){return running?beacons[step]:null}};
 }

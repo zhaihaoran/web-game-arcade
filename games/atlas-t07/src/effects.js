@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {fireballFrames} from './fireball.js';
 
 // Stylized range effects use a straight-moving light pulse and reactive painted targets.
 const UP=new T.Vector3(0,1,0);
@@ -25,9 +26,15 @@ function plumeTexture(){
 export function makeEffects(scene,machine,notice){
  const group=new T.Group();scene.add(group);
  const orbGeo=new T.SphereGeometry(.11,10,8),trailGeo=new T.CylinderGeometry(.042,.005,.80,7),sparkGeo=new T.OctahedronGeometry(1),flameGeo=new T.ConeGeometry(1,1,7);
- const ringGeo=new T.RingGeometry(.77,1,36),scorchGeo=new T.PlaneGeometry(1,1),smokeMap=plumeTexture(),solidCase=caseModel();
+ const ringGeo=new T.RingGeometry(.77,1,36),smokeMap=plumeTexture(),solidCase=caseModel();
  const bead=unit(0xffe9a5),bright=unit(0xf6ad55),pulses=[],cases=[],particles=[];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const flash=new T.PointLight(0xffba68,0,12,1.4),chipGeo=new T.DodecahedronGeometry(1,0);
+ group.add(flash);let flames=null,lightTime=0,lightPower=0,latest=null;
+ function illuminate(pos,power){
+  if(reduced.matches)return;
+  flash.position.copy(pos);flash.position.y+=.38;lightTime=.32;lightPower=power;flash.intensity=power;
+ }
  let t=9,ejected=true,count=0,hits=0,resolved=false;
  function cloud(pos,v,color,size,growth,life,alpha,hot=false){
   const mat=new T.SpriteMaterial({map:smokeMap,color,transparent:true,opacity:alpha,depthWrite:false,rotation:Math.random()*6.28,
@@ -50,9 +57,19 @@ export function makeEffects(scene,machine,notice){
    particles.push({o,v:tangent.clone(),age:0,life:.27+Math.random()*.27,gravity:4,alpha:.95});
   }
  }
+ function fragments(pos,palette,amount){
+  for(let i=0;i<(reduced.matches?Math.ceil(amount/2):amount);i++){
+   const angle=i*2.4+Math.random()*.4,rad=1.2+Math.random()*2.2;
+   const o=new T.Mesh(chipGeo,new T.MeshStandardMaterial({color:palette[i%palette.length],roughness:.92,flatShading:true,transparent:true}));
+   const size=.09+Math.random()*.15;o.scale.set(size*1.45,size*.62,size);
+   o.position.copy(pos);o.rotation.set(angle,angle*.7,.4);group.add(o);
+   particles.push({o,v:new T.Vector3(Math.cos(angle)*rad,2+Math.random()*3.1,Math.sin(angle)*rad),
+    spin:new T.Vector3(2+i%4,1+i%3,3-i%5),gravity:7.8,life:1.6+Math.random()*.75,age:0,alpha:1,chip:true});
+  }
+ }
  function muzzle(start,axis){
   const center=start.clone().addScaledVector(axis,.27);
-  const turn=new T.Quaternion().setFromUnitVectors(UP,axis);
+  illuminate(center,7);const turn=new T.Quaternion().setFromUnitVectors(UP,axis);
   for(let i=0;i<5;i++){
    const a=i*Math.PI*.4,dir=new T.Vector3(Math.cos(a)*.45,1,Math.sin(a)*.45).normalize().applyQuaternion(turn);
    flare(start,dir,.58+i*.08,.16,0xff9236,.15);
@@ -71,16 +88,32 @@ export function makeEffects(scene,machine,notice){
    new T.Vector3(land.he(at.x-.15,at.z)-land.he(at.x+.15,at.z),.30,land.he(at.x,at.z-.15)-land.he(at.x,at.z+.15)).normalize():
    q.axis.clone().negate();
   const pos=at.clone().addScaledVector(normal,.08);
+  illuminate(pos,16);
+  flames??=fireballFrames();
+  const core=new T.Sprite(new T.SpriteMaterial({map:flames[0],color:0xffffff,transparent:true,depthWrite:false,rotation:Math.random()*2}));
+  core.renderOrder=2;core.position.copy(pos);core.scale.setScalar(.65);group.add(core);
+  particles.push({o:core,v:new T.Vector3(0,.84,0),size:.65,growth:6.6,life:.67,alpha:1,age:0,fireball:true});
+  fragments(pos,ground?[0x836448,0xb4976a,0x68543e]:q.kind==='building'?[0xc59e7b,0x8a7a66,0xaa8a71]:[0x665f50,0xd08b55,0x59685d],ground?15:21);
   const fan=new T.Quaternion().setFromUnitVectors(UP,normal);
-  for(let i=0;i<5;i++){
+  for(let i=0;i<(reduced.matches?4:8);i++){
    const a=i*2.4,dir=new T.Vector3(Math.cos(a)*.8,.67+(i%2)*.35,Math.sin(a)*.8).normalize().applyQuaternion(fan);
    const lobe=pos.clone().addScaledVector(dir,.17);
    flare(lobe,dir,.72+(i%3)*.30,.20,0xf6a340,.18);
-   cloud(lobe,dir.clone().multiplyScalar(1.45),i%2?0xffad42:0xe77329,1.28,2.9,.37,.97);
+   cloud(lobe,dir.clone().multiplyScalar(1.45),i%2?0xffad42:0xe77329,1.65,3.7,.52,.97);
   }
-  cloud(pos,new T.Vector3(0,.8,0),0xf39a3b,1.50,5.5,.33,.98);
+  cloud(pos,new T.Vector3(0,.8,0),0xf39a3b,1.85,6.1,.42,.98);
   cloud(pos,new T.Vector3(0,.64,0),0xffe3a5,.88,4,.19,1,true);
   sparks(pos,normal,ground?19:14,3.8);
+  // Dust travels out along the floor while the darker central plume keeps rising.
+  const foot=pos.clone();foot.y=land.he(pos.x,pos.z)+.27;
+  for(let i=0;i<(reduced.matches?5:12);i++){
+   const a=i*2.4,v=new T.Vector3(Math.cos(a)*3.0,.24,Math.sin(a)*3.0);
+   cloud(foot,v,ground?0xad8c67:0xa99c87,1.01,1.85,1.0+(i%3)*.2,.70);
+  }
+  for(let i=0;i<(reduced.matches?2:5);i++){
+   const at=pos.clone();at.y+=i*.20;
+   cloud(at,new T.Vector3(.28+i*.08,1.5+i*.24,.14),i%2?0x696961:0x837f70,.86+i*.13,1.50,2.1+i*.18,.73);
+  }
   const total=reduced.matches?5:11;
   for(let i=0;i<total;i++){
    const angle=i/total*Math.PI*2,r=.56+Math.random()*1.40;
@@ -88,9 +121,6 @@ export function makeEffects(scene,machine,notice){
    cloud(pos,v,i%3===0?0x6a7069:ground?0xb09b7d:0xa2a49b,.67+Math.random()*.44,2.1,1.25+Math.random()*.73,.77);
   }
   if(ground){
-   const soot=new T.Mesh(scorchGeo,new T.MeshBasicMaterial({map:smokeMap,color:0x514d43,transparent:true,depthWrite:false,opacity:.54}));
-   soot.position.set(at.x,land.he(at.x,at.z)+.042,at.z);soot.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),normal);soot.scale.setScalar(2.15);group.add(soot);
-   particles.push({o:soot,v:new T.Vector3(),age:0,life:3.6,alpha:.54});
    const o=new T.Mesh(ringGeo,unit(0xa99573,.46));o.material.side=T.DoubleSide;
    o.position.copy(at);o.position.y=land.he(at.x,at.z)+.05;o.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),normal);group.add(o);
    particles.push({o,v:new T.Vector3(),size:.20,growth:3.6,age:0,life:.59,alpha:.46});
@@ -104,14 +134,14 @@ export function makeEffects(scene,machine,notice){
   }
   return Infinity;
  }
- function cast(field,land){
-  const start=machine.mouth.getWorldPosition(new T.Vector3()),axis=new T.Vector3(1,0,0).transformDirection(machine.mouth.matrixWorld),ray=new T.Ray(start,axis);
+ function cast(field,land,start=machine.mouth.getWorldPosition(new T.Vector3()),axis=new T.Vector3(1,0,0).transformDirection(machine.mouth.matrixWorld)){
+  const ray=new T.Ray(start,axis);
   const floor=groundHit(start,axis,land,43),pt=new T.Vector3();let dist=Math.min(43,floor),kind=Number.isFinite(floor)?'ground':'miss',hit;
-  for(const b of field.buildings)if(ray.intersectBox(b.bounds,pt)){const d=pt.distanceTo(start);if(d<dist){dist=d;kind='building'}}
-  for(const tar of field.targets)if(tar.down<=.18&&ray.intersectSphere(new T.Sphere(tar.center,.72),pt)){
+  for(const b of field.buildings)if(!b.broken&&ray.intersectBox(b.bounds,pt)){const d=pt.distanceTo(start);if(d<dist){dist=d;kind='building';hit=b}}
+  for(const tar of field.targets)if(!tar.broken&&tar.down===0&&(tar.bounds?ray.intersectBox(tar.bounds,pt):ray.intersectSphere(new T.Sphere(tar.center,.72),pt))){
    const d=pt.distanceTo(start);if(d<dist){dist=d;kind='target';hit=tar}
   }
-  return {start,axis,dist,kind,hit};
+  return {start,axis,dist,kind,hit,revision:field.revision+land.revision};
  }
  function fire(field,land){
   if(t<.62)return false;
@@ -126,17 +156,31 @@ export function makeEffects(scene,machine,notice){
   cases.push({o,v:velocity,age:0,bounce:0});if(!resolved)notice('已抛壳',count,hits);
  }
  function update(dt,field,land){
+  if(latest){latest.age+=dt;if(latest.age>2.6)latest=null}
+  lightTime=Math.max(0,lightTime-dt);flash.intensity=lightPower*(lightTime/.32)**2;
   t+=dt;const recoil=t<.07?t/.07:t<.42?Math.pow(1-(t-.07)/.35,2):0;
   machine.slide.position.x=-Math.min(.34,machine.mouth.position.x*.22)*recoil;
   machine.portLid.rotation.x=t>.10&&t<.49?Math.sin((t-.10)/.39*Math.PI)*1.60:0;
   if(!ejected&&t>=.19){eject();ejected=true}
   for(let i=pulses.length-1;i>=0;i--){
-   const q=pulses[i];q.d=Math.min(q.dist,q.d+dt*23);q.orb.position.copy(q.start).addScaledVector(q.axis,q.d);q.trail.position.copy(q.orb.position).addScaledVector(q.axis,-.4);
+   const q=pulses[i];
+   if(q.revision!==field.revision+land.revision)Object.assign(q,cast(field,land,q.start,q.axis));
+   q.d=Math.min(q.dist,q.d+dt*23);q.orb.position.copy(q.start).addScaledVector(q.axis,q.d);q.trail.position.copy(q.orb.position).addScaledVector(q.axis,-.4);
    if(q.d<q.dist)continue;
    if(q.number===count)resolved=true;
-   if(q.kind!=='miss')impact(q,land);
-   if(q.hit&&q.hit.down===0){q.hit.down=3.8;hits++}
-   notice(q.hit?'命中靶标 '+String(q.hit.index).padStart(2,'0'):({ground:'地面爆点',building:'命中建筑',miss:'飞出试验区'})[q.kind],count,hits);
+   let label='飞出试验区';
+   if(q.kind!=='miss'){
+    impact(q,land);
+    if(q.kind==='ground'){
+     land.crater(q.orb.position.x,q.orb.position.z);label='地面 · 形成弹坑';
+    }else if(q.kind==='building'){
+     label=field.breakBuilding(q.hit)?'建筑倒塌':'命中地标';
+    }else if(field.hitTarget(q.hit)){
+     hits++;label=q.hit.kind==='wheel'?'车轮靶击毁':q.hit.kind==='tank'?'坦克模型靶击毁':'圆靶命中';
+    }
+    latest={age:0,at:q.orb.position.clone(),axis:q.axis.clone(),label,kind:q.kind};
+   }
+   notice(label,count,hits);
    group.remove(q.orb,q.trail);pulses.splice(i,1);
   }
   for(let i=cases.length-1;i>=0;i--){
@@ -148,14 +192,24 @@ export function makeEffects(scene,machine,notice){
    const q=particles[i];q.age+=dt;
    if(q.age>=q.life){group.remove(q.o);q.o.material.dispose();particles.splice(i,1);continue}
    if(q.gravity)q.v.y-=q.gravity*dt;
-   q.o.position.addScaledVector(q.v,dt);q.o.material.opacity=q.alpha*(1-q.age/q.life);
+   q.o.position.addScaledVector(q.v,dt);
+   if(q.chip){
+    const floor=land.he(q.o.position.x,q.o.position.z)+.075;
+    if(q.o.position.y<=floor){q.o.position.y=floor;q.v.set(0,0,0);q.gravity=0}
+    else{q.o.rotation.x+=q.spin.x*dt;q.o.rotation.y+=q.spin.y*dt;q.o.rotation.z+=q.spin.z*dt}
+   }
+   q.o.material.opacity=q.alpha*(q.chip?Math.min(1,(q.life-q.age)*2):1-q.age/q.life);
+   if(q.fireball){
+    q.o.material.map=flames[Math.min(flames.length-1,Math.floor(q.age/q.life*flames.length))];
+    q.o.material.opacity=Math.min(1,(q.life-q.age)*4);
+   }
    if(q.size)q.o.scale.setScalar(q.size+q.age*q.growth);
   }
  }
  function clear(){
   for(const p of pulses)group.remove(p.orb,p.trail);for(const c of cases)group.remove(c.o);
   for(const p of particles){group.remove(p.o);p.o.material.dispose()}
-  pulses.length=cases.length=particles.length=0;ejected=true;t=9;machine.slide.position.x=machine.portLid.rotation.x=0;
+  latest=null;flash.intensity=lightTime=0;pulses.length=cases.length=particles.length=0;ejected=true;t=9;machine.slide.position.x=machine.portLid.rotation.x=0;
  }
- return {fire,update,clear,group,useMachine(next){clear();machine=next},get active(){return t<.62||pulses.length>0||cases.length>0||particles.length>0},get lastCase(){return cases.at(-1)?.o},get recoil(){return t<.30?Math.max(0,1-t/.30):0},get age(){return t}};
+ return {fire,update,clear,group,useMachine(next){clear();machine=next},get impact(){return latest},get active(){return !!latest||t<.62||pulses.length>0||cases.length>0||particles.length>0},get lastCase(){return cases.at(-1)?.o},get recoil(){return t<.30?Math.max(0,1-t/.30):0},get age(){return t}};
 }
