@@ -1,0 +1,9 @@
+{
+  "name": "web-game-arcade",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-pages.mjs",
+    "build:source": "node scripts/build-pages.mjs --rebuild"
+  }
+}
