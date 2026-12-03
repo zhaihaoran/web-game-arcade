@@ -108,6 +108,12 @@ export function sculptSurface(parent, sections, axis, baseMaterial, pigment) {
   const positions = [], indices = [], colors = [], uvs = [];
   const point = (t, angle) => {
     const p = curve.getPoint(clamp(t,0,1)), r = profile.getPoint(clamp(t,0,1));
+    if(axis==='curve'){
+      const tangent=curve.getTangent(t),h=Math.max(.001,r.z)*Math.sin(angle);
+      p.x+=Math.max(.001,r.y)*Math.cos(angle);
+      p.y+=tangent.z*h;p.z-=tangent.y*h;
+      return p;
+    }
     p[axis === 'x' ? 'y' : 'x'] += Math.max(.001, r.y) * Math.cos(angle);
     p[axis === 'z' ? 'y' : 'z'] += Math.max(.001, r.z) * Math.sin(angle);
     return p;

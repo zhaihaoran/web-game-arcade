@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createDaylight} from './daylight.js';
+import {createLakeLife} from './lake-life.js';
 import {createEncounters} from './encounters.js';
 import {createRider} from './character.js';
 import {buildWorld} from './world.js';
@@ -25,19 +26,31 @@ export function createScene(stage,course){
  const sky=new T.Mesh(new T.SphereGeometry(3000,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{lightDir:{value:v(-.84,.31,-.34).normalize()}},vertexShader:'varying vec3 worldDir;void main(){worldDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:`varying vec3 worldDir;uniform vec3 lightDir;void main(){vec3 dir=normalize(worldDir);float h=smoothstep(-.04,.72,dir.y);vec3 c=mix(vec3(1.,.85,.63),vec3(.48,.77,.83),h);float d=distance(dir,lightDir);c=mix(c,vec3(1.,.88,.58),.33*exp(-d*8.));c=mix(c,vec3(1.,.966,.80),1.-smoothstep(.045,.048,d));gl_FragColor=vec4(c,1.);}`}));
  sky.frustumCulled=false;sky.renderOrder=-4;scene.add(sky);
  const daylight=createDaylight({scene,sky,world,rider,hemi,sun,fill,host});
+ const lakeLife=createLakeLife(scene,world);
  const events=createEncounters(scene,world,course.length);
  let yaw=.55,polar=.115,dist=5.65,panning=v(0,0,0),custom=false,wide=false,dirty=true,width=1,height=1,heading=0,anchored=false,lastDraw=-1000;
- const pointers=new Map();let gesture=null,latest=null;
- function reset(){yaw=.55;polar=.115;dist=5.65;panning.set(0,0,0);custom=false;wide=false;dirty=true;cameraLabel();}
- function cameraLabel(){document.querySelector('#cameraBtn span').textContent=custom?'复位镜头':wide?'全景视角':'跟随视角';}
- function toggleCamera(){if(custom){reset();return;}wide=!wide;yaw=wide?.93:.55;polar=wide?.28:.115;dist=wide?9.7:5.65;dirty=true;cameraLabel();}
- function pan(dx,dy){const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0),up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);panning.addScaledVector(right,-dx*dist/height*.79).addScaledVector(up,dy*dist/height*.79);panning.clampLength(0,6);}
+ let watching=false;
+ const watchButton=document.getElementById('watchBtn');
+ const pointers=new Map();let gesture=null;
+ function watchLabel(){
+   watchButton.setAttribute('aria-pressed',String(watching));
+   watchButton.querySelector('span').textContent=watching?'回到骑行':'观湖';
+ }
+ function toggleWatch(){
+   if(watching){reset();return;}
+   watching=true;wide=false;custom=false;yaw=1.16;polar=.27;dist=8.6;
+   panning.set(0,0,0);dirty=true;watchLabel();cameraLabel();
+ }
+ function reset(){watching=false;watchLabel();yaw=.55;polar=.115;dist=5.65;panning.set(0,0,0);custom=false;wide=false;dirty=true;cameraLabel();}
+ function cameraLabel(){document.querySelector('#cameraBtn span').textContent=custom||watching?'复位镜头':wide?'全景视角':'跟随视角';}
+ function toggleCamera(){if(custom||watching){reset();return;}wide=!wide;yaw=wide?.93:.55;polar=wide?.28:.115;dist=wide?9.7:5.65;dirty=true;cameraLabel();}
+ function pan(dx,dy){const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0),up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);panning.addScaledVector(right,dx*dist/height*.79).addScaledVector(up,dy*dist/height*.79);panning.clampLength(0,6);}
  function readGesture(){const pts=[...pointers.values()];if(pts.length===1)return{x:pts[0].x,y:pts[0].y,mode:pts[0].pan?'pan':'orbit'};
  if(pts.length===2)return{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2,len:Math.max(2,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),mode:'pinch'};return null;}
  stage.addEventListener('contextmenu',e=>{if(!e.target.closest('button'))e.preventDefault();});
  stage.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.button>2)return;e.preventDefault();stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button!==0||e.shiftKey});gesture=readGesture();stage.classList.add('dragging');});
  stage.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;const next=readGesture();if(!gesture||!next||next.mode!==gesture.mode){gesture=next;return;}
- const dx=next.x-gesture.x,dy=next.y-gesture.y;if(next.mode==='orbit'){yaw-=dx*.0068;polar=clamp(polar+dy*.005,.025,1.48);}else{pan(dx,dy);if(next.mode==='pinch')dist=clamp(dist*gesture.len/next.len,1.35,23);}
+ const dx=next.x-gesture.x,dy=next.y-gesture.y;if(next.mode==='orbit'){yaw+=dx*.0068;polar=clamp(polar+dy*.005,.025,1.48);}else{pan(dx,dy);if(next.mode==='pinch')dist=clamp(dist*gesture.len/next.len,1.35,23);}
  custom=true;dirty=true;cameraLabel();gesture=next;});
  function up(e){pointers.delete(e.pointerId);gesture=readGesture();if(!pointers.size)stage.classList.remove('dragging');}
  stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);stage.addEventListener('lostpointercapture',up);
@@ -50,11 +63,14 @@ export function createScene(stage,course){
  lastDraw=now;dirty=false;const p=world.point(s.distance,s.lane),ahead=world.point(s.distance+1.5,s.lane);const angle=Math.atan2(ahead.x-p.x,ahead.z-p.z);
  if(!anchored){heading=angle;anchored=true;}const dt=s.paused?0:.22;heading+=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading))*dt;
  rider.root.position.copy(p);rider.root.position.y+=.012;rider.root.rotation.y=angle+s.lean*.20;rider.update(s);world.tick(s.time);
- const aim=world.point(s.distance,s.lane-clamp(s.lane*.57,width<height?-.49:-1,width<height?.49:1)).add(v(0,1.38,0)).add(panning);const a=heading-yaw;const radius=dist*(width/height<.9?1.23:1);
- camera.position.set(aim.x-Math.sin(a)*Math.cos(polar)*radius,Math.max(p.y+.12,aim.y+Math.sin(polar)*radius),aim.z-Math.cos(a)*Math.cos(polar)*radius);
+ const habitat=lakeLife(s);
+ const aim=watching?habitat.focus.clone():world.point(s.distance,s.lane-clamp(s.lane*.57,width<height?-.49:-1,width<height?.49:1)).add(v(0,1.38,0));aim.add(panning);
+ const a=(watching?habitat.root.rotation.y:heading)-yaw;const radius=dist*(watching?clamp(.98*height/width,1,2.6):width/height<.9?1.23:1);
+ const elevation=watching&&!habitat.swans?Math.min(1.48,polar+.34):polar;
+ camera.position.set(aim.x-Math.sin(a)*Math.cos(elevation)*radius,Math.max(watching?world.water.position.y+.22:p.y+.12,aim.y+Math.sin(elevation)*radius),aim.z-Math.cos(a)*Math.cos(elevation)*radius);
  camera.lookAt(aim);camera.updateMatrixWorld();sun.position.copy(p).add(v(9,18,-8));sun.target.position.copy(p);sky.position.copy(camera.position);
  daylight(s,p,camera);events(s,camera.position);
  gpu.render(scene,camera);
  }
- return{draw,reset,toggleCamera};
+ return{draw,reset,toggleCamera,toggleWatch};
 }

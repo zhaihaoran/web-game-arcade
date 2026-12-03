@@ -63,21 +63,29 @@ export function lakeSurface(geometry){
   }
   ctx.putImageData(pixels,0,0);
   const water=new Water(geometry,{textureWidth:512,textureHeight:384,waterNormals:texture(normalCanvas,false),
-    sunColor:'#ffe6ac',waterColor:'#3d978f',distortionScale:1.9,side:T.DoubleSide,fog:true});
+    sunColor:'#ffe6ac',waterColor:'#105270',distortionScale:0.83,side:T.DoubleSide,fog:true});
   water.rotation.x=-Math.PI/2;water.position.y=-1.05;water.material.uniforms.size.value=4.65;
-  // Preserve the dark lake bed at night and tint grazing reflections with the water colour.
-  water.material.fragmentShader=water.material.fragmentShader
-    .replace('vec3( 1.5, 1.0, 1.5 )','vec3( 0.72, 1.0, 0.72 )')
-    .replace('rf0 + ( 1.0 - rf0 ) * pow( ( 1.0 - theta ), 5.0 )','0.10 + 0.52 * pow(1.0 - theta, 4.0)')
+  const mat=water.material;
+  mat.transparent=true;mat.forceSinglePass=true;mat.depthWrite=false;water.renderOrder=1;
+  mat.uniforms.shallowColor={value:new T.Color('#277d7b')};
+  mat.vertexShader='attribute float shoreDistance; varying float shoreMeters;\n'+mat.vertexShader
+    .replace('worldPosition = mirrorCoord.xyzw;', 'worldPosition = mirrorCoord.xyzw; shoreMeters=shoreDistance;');
+  mat.fragmentShader='uniform vec3 shallowColor; varying float shoreMeters;\n'+mat.fragmentShader
+    .replace('vec3( 1.5, 1.0, 1.5 )','vec3( 0.78, 1.0, 0.78 )')
+    .replace('float rf0 = 0.3;', `float basin=smoothstep(3.0,33.0,shoreMeters);
+      vec3 pigment=mix(shallowColor,waterColor,basin);`)
+    .replace('rf0 + ( 1.0 - rf0 ) * pow( ( 1.0 - theta ), 5.0 )','0.10 + 0.36 * pow(1.0 - theta, 4.0)')
     .replace('vec3( 0.1 ) + reflectionSample * 0.9 + reflectionSample * specularLight',
-      'waterColor * 0.21 + reflectionSample * 0.76 + sunColor * specularLight * 0.40')
+      'pigment * 0.20 + reflectionSample * vec3(.35,.53,.64) + sunColor * specularLight * .51')
     .replace('vec3 scatter = max( 0.0, dot( surfaceNormal, eyeDirection ) ) * waterColor;',
-      'vec3 scatter = (0.55 + 0.45 * max(0.0, dot(surfaceNormal,eyeDirection))) * waterColor;');
-  const reflect=water.onBeforeRender;let last=-Infinity,lastLook=new T.Quaternion();
+      'vec3 scatter = (.72+.28*theta)*pigment;')
+    .replace('sunColor * diffuseLight * 0.3','pigment * diffuseLight * 0.28')
+    .replace('vec4( outgoingLight, alpha )','vec4(outgoingLight, mix(0.26+0.11*(1.0-theta),1.0,basin))');
+  const reflect=water.onBeforeRender;let last=-Infinity,lastLook=new T.Quaternion(),lastEye=new T.Vector3();
   water.onBeforeRender=function(renderer,scene,camera){
     const now=performance.now();
-    if(now-last>78||lastLook.angleTo(camera.quaternion)>.04){
-      reflect.call(this,renderer,scene,camera);lastLook.copy(camera.quaternion);last=now;
+    if(now-last>78||lastLook.angleTo(camera.quaternion)>.025||lastEye.distanceToSquared(camera.position)>.06){
+      reflect.call(this,renderer,scene,camera);lastLook.copy(camera.quaternion);lastEye.copy(camera.position);last=now;
     }
   };
   return water;

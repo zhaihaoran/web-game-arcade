@@ -45,10 +45,11 @@ function openGuide(){if(mapOpen)return;mapOpen=true;clearInputs();readouts();gui
 function closeGuide(){guide.close();}
 guide.addEventListener('close',()=>{mapOpen=false;last=0;syncSound();});guide.addEventListener('click',e=>{if(e.target===guide){const r=guide.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeGuide();}});
 $('routeBtn').onclick=openGuide;$('mapBtn').onclick=openGuide;$('closeGuide').onclick=$('backRide').onclick=closeGuide;
-$('pauseBtn').onclick=$('resumeBtn').onclick=togglePause;$('cameraBtn').onclick=toggleCamera;
+$('pauseBtn').onclick=$('resumeBtn').onclick=togglePause;$('cameraBtn').onclick=toggleCamera;$('watchBtn').onclick=()=>engine.toggleWatch();
 window.addEventListener('keydown',e=>{if(!engine||mapOpen||e.ctrlKey||e.altKey||e.metaKey)return;
  if(codes[e.code]){e.preventDefault();keys.set(e.code,codes[e.code]);syncKeys();}
  else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)togglePause();}
+ else if(e.code==='KeyB'&&!e.repeat)engine.toggleWatch();
  else if(e.code==='KeyC'&&!e.repeat)toggleCamera();
 });
 window.addEventListener('keyup',e=>{keys.delete(e.code);syncKeys();});
@@ -87,5 +88,5 @@ if(engine){
   message.className='graphics-error';message.setAttribute('role','alert');
   message.textContent='未能启动三维场景。请打开浏览器的硬件加速后刷新页面。';
   $('viewport').append(message);$('rideStatus').textContent='未启动';$('speed').textContent='0';
-  [...dirButtons,$('cameraBtn'),$('pauseBtn'),$('audioBtn')].forEach(b=>b.disabled=true);
+  [...dirButtons,$('cameraBtn'),$('watchBtn'),$('pauseBtn'),$('audioBtn')].forEach(b=>b.disabled=true);
 }

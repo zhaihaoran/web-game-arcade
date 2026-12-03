@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {BAY_SPACING,FIRST_BAY} from './lake-life.js';
 import {sailboat} from './sailboat.js';
 import {groundMaterials,lakeSurface,spruceTier,meadowTuft,alpineFlower,autumnTree} from './surfaces.js';
 
@@ -13,7 +14,8 @@ export function buildWorld(scene,track,unit,L){
  const put=(g,c,group=terrain)=>{const m=new T.Mesh(g,typeof c==='string'?material(c):c);m.receiveShadow=true;group.add(m);return m;};
  const alt=m=>.54*Math.sin(m/L*tau*4)+.22*Math.sin(m/L*tau*9+.5)+.2;
  function point(m,u=0){const a=track(m),b=track(m+.35),dx=b[0]-a[0],dz=b[1]-a[1],n=Math.hypot(dx,dz);return v((a[0]-90)*unit+dz/n*u,alt(m),(a[1]-43)*unit-dx/n*u);}
- const N=1024,rows=Array.from({length:N},(_,i)=>{const m=i*L/N,t=m/L*tau;return{m,t,width:-9.7-2*Math.sin(t*19)-2*Math.sin(t*8),h:alt(m)};});
+ const bankWidth=m=>-9.7-2*Math.sin(m/L*tau*19)-2*Math.sin(m/L*tau*8);
+ const N=1024,rows=Array.from({length:N},(_,i)=>{const m=i*L/N,t=m/L*tau;return{m,t,width:bankWidth(m),h:alt(m)};});
 
  function strip(left,right,color){const pts=[],ids=[],uv=[];for(let i=0;i<=N;i++){const row=rows[i%N];for(const fn of [left,right]){const [u,y]=fn(row);const p=point(row.m,u);pts.push(p.x,y,p.z);uv.push(u/4.0,i*L/N/4.0);}if(i<N){const a=i*2,b=a+2;ids.push(a,b,a+1,a+1,b,b+1);}}const g=geo(pts,ids);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));return put(g,color);}
  const constEdge=(u,dy=0)=>row=>[u,row.h+dy];
@@ -25,9 +27,26 @@ export function buildWorld(scene,track,unit,L){
  strip(constEdge(-3.49,.006),constEdge(-3.44,.006),'#f5e6bf');strip(constEdge(3.44,.006),constEdge(3.49,.006),'#f5e6bf');
  const dashes=[];for(let m=0;m<L;m+=10){for(const [delta,u] of [[0,-.055],[3.5,-.055],[0,.055],[0,.055],[3.5,-.055],[3.5,.055]]){const p=point(m+delta,u);dashes.push(p.x,p.y+.011,p.z);}}put(geo(dashes),'#fae5af');
  // Calm water occupies the interior of the same closed shoreline as the road.
- const lakePts=[],lakeIdx=[];for(let j=0;j<=8;j++)for(let i=0;i<256;i++){const shore=point(i*L/256,-4.8),q=j/8;lakePts.push(shore.x*q,-shore.z*q,0);}
- for(let j=0;j<8;j++)for(let i=0;i<256;i++){const a=j*256+i,b=j*256+(i+1)%256;lakeIdx.push(a,b,a+256,b,b+256,a+256);}
- const water=lakeSurface(geo(lakePts,lakeIdx));terrain.add(water);
+ // Closely spaced outer rings follow the actual waterline. The depth attribute is
+ // also used by the water shader, so transparency and the lake bed agree.
+ const rimCount=512,lakePts=[],lakeIdx=[],bedPts=[],bedTints=[],depths=[];
+ const bedSand=new T.Color('#9a9571'),bedStone=new T.Color('#526c63'),bedUV=[];
+ const rings=[0,3,7,13,22,36,58,90,.63,.32,0];
+ for(let j=0;j<rings.length;j++)for(let i=0;i<rimCount;i++){
+   const m=i*L/rimCount,u=bankWidth(m)-1,edge=point(m,u),inland=point(m,u+1).sub(edge);
+   const radial=Math.hypot(edge.x,edge.z),q=j<8?1-rings[j]/radial:rings[j];
+   const x=edge.x*q,z=edge.z*q,depth=Math.max(0,(edge.x-x)*inland.x+(edge.z-z)*inland.z-1.45);
+   lakePts.push(x,-z,0);depths.push(depth);
+   const deep=T.MathUtils.smoothstep(depth,2,24),grain=Math.sin(i*17.2+j*6.1)*.08;
+   bedPts.push(x,-1.16-Math.min(depth*.17,5.2),z);bedUV.push(x/3,z/3);
+   const tint=bedSand.clone().lerp(bedStone,deep).multiplyScalar(1+grain);bedTints.push(...tint.toArray());
+   if(j<rings.length-1){const a=j*rimCount+i,b=j*rimCount+(i+1)%rimCount;lakeIdx.push(a,b,a+rimCount,b,b+rimCount,a+rimCount);}
+ }
+ const bed=geo(bedPts,lakeIdx,bedTints);bed.setAttribute('uv',new T.Float32BufferAttribute(bedUV,2));
+ put(bed,new T.MeshStandardMaterial({map:ground.shore.map,vertexColors:true,roughness:1,side:T.DoubleSide}));
+ const lakeGeometry=geo(lakePts,lakeIdx);
+ lakeGeometry.setAttribute('shoreDistance',new T.Float32BufferAttribute(depths,1));
+ const water=lakeSurface(lakeGeometry);terrain.add(water);
  // A mountain chain surrounds the basin. Each triangle has its own
  // slope-dependent rock or snow colour, for an illustrated faceted skyline.
  const cols=384,tiers=13,ring=[],peaks=[];for(let i=0;i<29;i++){peaks.push({angle:i*tau/29+(r()-.5)*.09,h:145+r()**.72*475,wide:.055+r()*.09});}
@@ -74,6 +93,30 @@ export function buildWorld(scene,track,unit,L){
  instance('grass',grassGeo,'#85914e',p,v(sc,sc,sc),r()*tau);
  if(i%9===0){const size=.033+r()*.036;instance(i%2?'flowers':'daisies',flower,i%2?'#e9bc68':'#fff5cc',p.clone().add(v(0,sc*.17,0)),v(size,size,size),i*.41);}
  if(i%58===0){const a=.1+r()*.40;instance('boulder',rock,'#a59e83',p,v(a*1.5,a*.8,a),r()*tau,true);}}
+ // Discontinuous stands of rushes leave a clear channel for the swans.
+ const reedStem=new T.CylinderGeometry(.007,.015,1,5);
+ const reedHead=new T.CapsuleGeometry(.026,.13,3,6);
+ const reedLeaf=geo([0,0,0,-.039,.36,.025,.05,.68,.10,0,0,0,.05,.68,.10,.025,.33,-.018]);
+ const reedRand=rand(531);
+ for(let bay=0;bay<L;bay+=80)for(let j=0;j<22;j++){
+   const m=bay+9+reedRand()*7+(j%2)*22,p=point(m,bankWidth(m)-2.8-reedRand()*1.3);
+   const h=.57+reedRand()*.67,angle=reedRand()*tau;p.y=-1.21;
+   instance('rush stems',reedStem,'#71845a',p.clone().add(v(0,h/2,0)),v(1,h,1),angle);
+   instance('rush leaves',reedLeaf,'#82955c',p,v(1,h,1),angle);
+   if(j%2===0)instance('seed heads',reedHead,'#916d4e',p.clone().add(v(0,h-.09,0)),v(1,1,1),angle);
+ }
+ // Rounded stones sit in small patches on the littoral shelf.
+ const stoneRand=rand(678);
+ for(let bay=FIRST_BAY;bay<L;bay+=BAY_SPACING)for(let cluster=0;cluster<11;cluster++){
+   const m=bay+(stoneRand()-.5)*32,depth=3+stoneRand()*13;
+   for(let j=0;j<5;j++){
+     const at=m+(stoneRand()-.5)*2.9,meters=depth+(stoneRand()-.5)*1.7;
+     const stone=point(at,bankWidth(at)-2.45-meters),size=.11+.24*stoneRand();
+     stone.y=-1.16-.17*meters+size*.16;
+     instance(j%3?'lake pebbles':'pale lake stones',rock,j%3?'#717e70':'#9d9b80',
+       stone,v(size*1.35,size*.54,size*.95),stoneRand()*tau);
+   }
+ }
  const afloat=[],boatModel=sailboat();
  for(const [m,u,k] of [[56,-51,1],[167,-89,.86],[560,-72,1.2],[870,-45,.8],[1310,-42,.76],[1800,-70,1],[2450,-46,.8],[2890,-80,1]]){
    const p=point(m,u),boat=boatModel.clone();boat.position.set(p.x,-.94,p.z);
@@ -104,7 +147,7 @@ export function buildWorld(scene,track,unit,L){
      group.castShadow=batch.shadow;group.receiveShadow=true;terrain.add(group);
    }
  }
- return{point,terrain,water,tick(t){
+ return{point,bankWidth,terrain,water,tick(t){
    water.material.uniforms.time.value=t*.19;
    afloat.forEach((b,i)=>{b.rotation.z=Math.sin(t*.68+i)*.027;b.position.y=-.94+Math.cos(t*.7+i)*.028;});
  }};

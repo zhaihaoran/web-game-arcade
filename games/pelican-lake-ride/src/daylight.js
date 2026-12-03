@@ -41,7 +41,7 @@ export function createDaylight(ctx){
  const lensMat=new T.MeshStandardMaterial({color:'#fff1b0',emissive:'#ffe8b2',emissiveIntensity:.1});
  const lens=new T.Mesh(new T.SphereGeometry(1,12,8),lensMat);lens.scale.set(.064,.064,.021);lens.position.set(0,.987,.612);rider.root.add(lens);
  const beam=new T.SpotLight('#ffe4ad',0,36,.32,.69,1.32);beam.position.set(0,1.02,.63);beam.target.position.set(0,-.12,9.0);rider.root.add(beam,beam.target);
- const photos=[['#142743','#070e25','#343f63','#143648'],['#ffad88','#9191b7','#e7a68c','#75978d'],['#ffe3b5','#9bcbd8','#f4d9b6','#338f87']].map(row=>row.map(col));
+ const photos=[['#142743','#070e25','#343f63','#0b243a','#123239'],['#ffad88','#9191b7','#e7a68c','#24516a','#376e71'],['#ffe3b5','#9bcbd8','#f4d9b6','#145576','#2c8781']].map(row=>row.map(col));
  const out=photos[0].map(()=>new T.Color()),direction=v(0,0,0),sunset=col('#ffa86f'),noon=col('#fff4e2'),moon=col('#b2c9ff');let label='';
  return function update(s,p,camera){
  const minutes=(6*60+12+s.time*6)%1440,theta=(minutes/1440-.25)*Math.PI*2,alt=Math.sin(theta),night=1-smooth(-.17,.11,alt),day=smooth(-.19,.08,alt),bright=smooth(.00,.53,alt);
@@ -49,7 +49,7 @@ export function createDaylight(ctx){
  out.forEach((c,i)=>c.copy(photos[0][i]).lerp(photos[1][i],day).lerp(photos[2][i],bright));
  const u=sky.material.uniforms;u.lightDir.value.copy(direction);u.night.value=night;u.horizonColor.value.copy(out[0]);u.zenith.value.copy(out[1]);
  sky.position.copy(camera.position);scene.fog.color.copy(out[2]);u.clock.value=s.time;
- const lake=world.water.material.uniforms;lake.waterColor.value.copy(out[3]);
+ const lake=world.water.material.uniforms;lake.waterColor.value.copy(out[3]);lake.shallowColor.value.copy(out[4]);
  lake.sunDirection.value.copy(direction).multiplyScalar(alt<-.05?-1:1);
  lake.sunColor.value.copy(moon).lerp(sunset,day).lerp(noon,bright).multiplyScalar(.20+.74*day);
 

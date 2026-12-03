@@ -13,6 +13,7 @@
 <symbol id="soundOff" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 10l5 5m0-5-5 5"/></symbol><symbol id="soundOn" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8q5 4 0 8m2-11q8 7 0 14"/></symbol>
 <symbol id="expandI" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
 <symbol id="moonI" viewBox="0 0 24 24"><path d="M19.5 15a8.5 8.5 0 0 1-10-11A8.8 8.8 0 1 0 19.5 15Z"/></symbol><symbol id="sunI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="watchI" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="m2.4 14.4 3.1-9h3L10 14h4l1.5-8.6h3l3.1 9M10 11h4"/></symbol>
 <symbol id="cameraI" viewBox="0 0 24 24"><path d="M3 7h5l1.5-3h5l2 3H21v13H3z"/><circle cx="12" cy="13" r="3.4"/></symbol>
 <symbol id="pinI" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
 <symbol id="clockI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
@@ -24,7 +25,7 @@
 <main><section id="stage" aria-label="琥珀湖环湖公路骑行场景"><div id="viewport" aria-label="三维骑行场景，拖动旋转镜头，滚轮缩放，右键拖动平移"></div><div class="paper"></div>
 <div class="scene-title"><div class="eyebrow"><b></b>AMBER LAKE LOOP</div><h1>琥珀湖环线</h1><div class="weather"><svg><use href="#sunI"/></svg><span id="lightTime">晨曦 · 06:12</span></div></div>
 <button class="map-card" id="mapBtn" title="查看环湖路线"><span class="map-heading">环湖路线 <b>N ↑</b></span><svg id="miniMap" viewBox="0 0 180 85" aria-label="当前环湖位置"></svg><span class="map-caption">第 <b id="lap">1</b> 圈 <i></i> 3.20 km</span></button>
-<div class="scene-bottom"><div class="riding-state"><span></span><b id="rideStatus">骑行中</b></div><div class="view-controls"><button id="cameraBtn"><svg><use href="#cameraI"/></svg><span>跟随视角</span></button></div></div>
+<div class="scene-bottom"><div class="riding-state"><span></span><b id="rideStatus">骑行中</b></div><div class="view-controls"><button id="watchBtn" aria-pressed="false" title="切换观湖镜头（B）"><svg><use href="#watchI"/></svg><span>观湖</span></button><button id="cameraBtn"><svg><use href="#cameraI"/></svg><span>跟随视角</span></button></div></div>
 <span id="encounter" role="status" hidden></span><div class="pause-screen" hidden><button id="resumeBtn"><svg><use href="#playI"/></svg>继续骑行</button></div>
 </section>
 <section class="dashboard" aria-label="骑行仪表和控制"><div class="telemetry"><div class="speed"><svg id="gauge" viewBox="0 0 58 52" aria-hidden="true"></svg><div><label>当前速度</label><div><strong id="speed">18</strong> <small>km/h</small></div></div></div>
@@ -32,5 +33,5 @@
 <div class="controls"><div class="key-group"><label>转向</label><div><button data-key="left" aria-label="向左转">←</button><button data-key="right" aria-label="向右转">→</button></div></div><div class="key-group"><label>加速 / 减速</label><div><button data-key="up" aria-label="加速">↑</button><button data-key="down" aria-label="减速">↓</button></div></div><button id="pauseBtn" title="暂停（空格）" aria-label="暂停"><svg><use href="#pauseI"/></svg></button></div></section>
 </main>
 <footer><span class="edition"><i></i> PELICAN RIDE <b>/</b> 湖岸漫游</span><span><svg><use href="#keyboardI"/></svg> 拖动环视 · 滚轮缩放 · 方向键骑行 <b>·</b> 空格暂停</span></footer>
-<dialog id="guide"><div class="guide-top"><span class="eyebrow">RIDE GUIDE</span><button id="closeGuide" class="round" aria-label="关闭路线手册"><svg><use href="#closeI"/></svg></button></div><h2>琥珀湖环线</h2><p>沿湖一圈 3.20 公里。留意浅湾的跃鱼、起飞的雁群和岸边升起的热气球。约四分钟经历一个昼夜，天暗时路灯和车头灯会自动点亮。</p><svg id="largeMap" viewBox="0 0 180 85" aria-label="环湖路线图"></svg><ol id="stops"></ol><p class="guide-hint">拖动环视，滚轮或双指捏合缩放，右键拖动或双指移动可平移镜头。双击场景复位。按住方向键、WASD 或屏幕按钮控制骑行。空格暂停，C 切换镜头。</p><button id="backRide">回到骑行</button></dialog>
+<dialog id="guide"><div class="guide-top"><span class="eyebrow">RIDE GUIDE</span><button id="closeGuide" class="round" aria-label="关闭路线手册"><svg><use href="#closeI"/></svg></button></div><h2>琥珀湖环线</h2><p>沿湖一圈 3.20 公里。浅水里有鳟鱼结群，也有白天鹅带着灰绒幼鸟游过芦苇。点「观湖」或按 B 可以近看，再按一次回到车后。沿途还会遇见跃鱼、雁群和热气球。约四分钟经历一个昼夜，天暗时路灯和车头灯会自动点亮。</p><svg id="largeMap" viewBox="0 0 180 85" aria-label="环湖路线图"></svg><ol id="stops"></ol><p class="guide-hint">向左拖向左看，向右拖向右看。滚轮或双指捏合缩放，右键拖动或双指移动可平移镜头。双击场景复位。按住方向键、WASD 或屏幕按钮控制骑行。空格暂停，C 切换镜头。</p><button id="backRide">回到骑行</button></dialog>
 </body></html>
