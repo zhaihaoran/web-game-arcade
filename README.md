@@ -4,7 +4,7 @@
 
 | 游戏 | 玩法 |
 | --- | --- |
-| [琥珀湖环线](https://zhaihaoran.github.io/web-game-arcade/games/pelican-lake-ride/) | 控制白鹈鹕环湖骑行，沿途遇见雁群、跃鱼和热气球，可自由环视并体验昼夜变化。 |
+| [琥珀山径](https://zhaihaoran.github.io/web-game-arcade/games/pelican-lake-ride/) | 骑过 8.64 公里开放式山径上的七处风景，可分段出发、自由环视并体验昼夜变化。 |
 | [ATLAS T-07 · 履带地形试验场](https://zhaihaoran.github.io/web-game-arcade/games/atlas-t07/) | 五款车型、四种地形。可切换第一人称驾驶，也能打开[三维剖视图](https://zhaihaoran.github.io/web-game-arcade/games/atlas-t07/#cutaway)查看部件特写与分解图。 |
 | [余烬航线](https://zhaihaoran.github.io/web-game-arcade/games/ember-run/) | 驾驶回收艇穿越三段日蚀轨道，躲开碎片与离子波，回收信标后撤离。 |
 | [飞猫中队](https://zhaihaoran.github.io/web-game-arcade/games/sky-paws/) | 选择专属战机挑战五个卡通首领，带回零件，在机库升级耐久与主炮。 |

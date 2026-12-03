@@ -24,9 +24,11 @@ export function createDaylight(ctx){
  }`;
  // Fixed lamps mark the circuit. Four pooled point lights follow the rider
  // between posts; every lantern also has a luminous globe visible at distance.
- const lamps=[],lampMat=new T.MeshStandardMaterial({color:'#f7e3b0',emissive:'#ffba5a',emissiveIntensity:0}),poleMat=new T.MeshStandardMaterial({color:'#455746'}),capMat=new T.MeshStandardMaterial({color:'#48634f'}),Gpole=new T.CylinderGeometry(.059,.081,3.68,8),Gcap=new T.ConeGeometry(.34,.23,8),Gbulb=new T.SphereGeometry(1,10,7);
+ const lampMeters=[],lamps=[],lampMat=new T.MeshStandardMaterial({color:'#f7e3b0',emissive:'#ffba5a',emissiveIntensity:0}),poleMat=new T.MeshStandardMaterial({color:'#455746'}),capMat=new T.MeshStandardMaterial({color:'#48634f'}),Gpole=new T.CylinderGeometry(.059,.081,3.68,8),Gcap=new T.ConeGeometry(.34,.23,8),Gbulb=new T.SphereGeometry(1,10,7);
  function batch(g,m,entries){const o=new T.InstancedMesh(g,m,entries.length);o.name='road lantern';entries.forEach((p,i)=>o.setMatrixAt(i,new T.Matrix4().compose(p.pos,new T.Quaternion(),p.scale||v(1,1,1))));o.computeBoundingSphere();scene.add(o);}
- const posts=[],caps=[],bulbs=[];for(let i=0;i<100;i++){const m=i*32+9,p=world.point(m,4.63*(i%2?1:-1));posts.push({pos:p.clone().add(v(0,1.84,0))});bulbs.push({pos:p.clone().add(v(0,3.81,0)),scale:v(.206,.243,.206)});caps.push({pos:p.clone().add(v(0,4.08,0))});lamps.push(p.clone().add(v(0,3.6,0)));}
+ const posts=[],caps=[],bulbs=[];for(let i=0;i<world.length/32;i++){const m=i*32+9,id=world.districtAt(m).id;
+ if(id!=='harbor'&&i%(id==='marsh'?2:4)!==0)continue;
+ lampMeters.push(m);const p=world.point(m,3.41*(i%2?1:-1));posts.push({pos:p.clone().add(v(0,1.84,0))});bulbs.push({pos:p.clone().add(v(0,3.81,0)),scale:v(.206,.243,.206)});caps.push({pos:p.clone().add(v(0,4.08,0))});lamps.push(p.clone().add(v(0,3.6,0)));}
  batch(Gpole,poleMat,posts);batch(Gcap,capMat,caps);batch(Gbulb,lampMat,bulbs);
  const footings=[],bands=[],guards=[];
  for(const p of lamps){
@@ -56,7 +58,8 @@ export function createDaylight(ctx){
  hemi.intensity=.65+day*1.38;hemi.color.copy(moon).lerp(noon,day);hemi.groundColor.set(night>.8?'#757c9f':'#c6b69a');
  sun.color.copy(moon).lerp(sunset,day).lerp(noon,bright);sun.intensity=.48*night+.28*day+2.02*bright;fill.color.copy(moon).lerp(noon,day);fill.intensity=.28+.27*day;
  const sd=direction.clone().multiplyScalar(alt<-.05?-1:1);sd.y=Math.max(.26,sd.y);sun.position.copy(p).addScaledVector(sd.normalize(),24);sun.target.position.copy(p);
- pools.forEach((l,i)=>{const idx=((Math.floor((s.distance-9)/32)+i-1)%100+100)%100;l.position.copy(lamps[idx]);l.intensity=night*81;});beam.intensity=night*110;lensMat.emissiveIntensity=.15+night*4;lampMat.emissiveIntensity=night*2.6;
+ const nextLamp=lampMeters.findIndex(m=>m>=s.distance),first=Math.max(0,Math.min(lamps.length-4,(nextLamp<0?lamps.length:nextLamp)-2));
+ pools.forEach((l,i)=>{l.position.copy(lamps[first+i]);l.intensity=night*81;});beam.intensity=night*110;lensMat.emissiveIntensity=.15+night*4;lampMat.emissiveIntensity=night*2.6;
  host.style.background='linear-gradient('+out[1].getStyle()+','+out[0].getStyle()+' 64%)';const hh=Math.floor(minutes/60),mm=Math.floor(minutes%60),name=alt<-.17?'星夜':alt<.24?(Math.cos(theta)>0?'晨曦':'晚霞'):'晴昼';
  const txt=name+' · '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');if(txt!==label){phaseLabel.textContent=txt;label=txt;host.parentElement.classList.toggle("dark-sky",night>.36);document.querySelector(".weather use").setAttribute("href",night>.75?"#moonI":"#sunI");}
 

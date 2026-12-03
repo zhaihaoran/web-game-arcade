@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:,"><meta name="theme-color" content="#f8f4e7"><title>琥珀湖环线 · 鹈鹕骑行社</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="course.js"></script><script defer src="scene3d.js"></script><script defer src="ride.js"></script>
+<link rel="icon" href="data:,"><meta name="theme-color" content="#f8f4e7"><title>琥珀山径 · 鹈鹕骑行社</title>
+<link rel="stylesheet" href="style.css?v=valley1">
+<script defer src="course.js?v=valley1"></script><script defer src="scene3d.js?v=valley1"></script><script defer src="ride.js?v=valley1"></script>
 </head>
 <body>
 <svg class="library" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -17,21 +17,20 @@
 <symbol id="cameraI" viewBox="0 0 24 24"><path d="M3 7h5l1.5-3h5l2 3H21v13H3z"/><circle cx="12" cy="13" r="3.4"/></symbol>
 <symbol id="pinI" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
 <symbol id="clockI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
-<symbol id="pauseI" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol><symbol id="playI" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="closeI" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol><symbol id="keyboardI" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8"/></symbol>
 </defs></svg>
 <header><div class="identity"><svg class="brand"><use href="#brand"/></svg><div><strong>鹈鹕骑行社</strong><small>PELICAN CYCLING CLUB</small></div></div>
 <nav><button id="routeBtn" class="nav-route"><svg><use href="#routeI"/></svg><span>路线手册</span></button><i></i><button class="round" id="audioBtn" aria-label="开启环境音" title="开启环境音" aria-pressed="false"><svg><use href="#soundOff"/></svg></button><button class="round" id="fullBtn" aria-label="全屏" title="全屏"><svg><use href="#expandI"/></svg></button></nav></header>
-<main><section id="stage" aria-label="琥珀湖环湖公路骑行场景"><div id="viewport" aria-label="三维骑行场景，拖动旋转镜头，滚轮缩放，右键拖动平移"></div><div class="paper"></div>
-<div class="scene-title"><div class="eyebrow"><b></b>AMBER LAKE LOOP</div><h1>琥珀湖环线</h1><div class="weather"><svg><use href="#sunI"/></svg><span id="lightTime">晨曦 · 06:12</span></div></div>
-<button class="map-card" id="mapBtn" title="查看环湖路线"><span class="map-heading">环湖路线 <b>N ↑</b></span><svg id="miniMap" viewBox="0 0 180 85" aria-label="当前环湖位置"></svg><span class="map-caption">第 <b id="lap">1</b> 圈 <i></i> 3.20 km</span></button>
-<div class="scene-bottom"><div class="riding-state"><span></span><b id="rideStatus">骑行中</b></div><div class="view-controls"><button id="watchBtn" aria-pressed="false" title="切换观湖镜头（B）"><svg><use href="#watchI"/></svg><span>观湖</span></button><button id="cameraBtn"><svg><use href="#cameraI"/></svg><span>跟随视角</span></button></div></div>
-<span id="encounter" role="status" hidden></span><div class="pause-screen" hidden><button id="resumeBtn"><svg><use href="#playI"/></svg>继续骑行</button></div>
+<main><section id="stage" aria-label="从渔港通往赤岩的山野骑行场景"><div id="viewport" aria-label="三维骑行场景，拖动旋转镜头，滚轮缩放，右键拖动平移"></div><div class="paper"></div>
+<div class="scene-title"><div class="eyebrow"><b></b>AMBER VALLEY TRAIL</div><h1>琥珀山径</h1><div class="weather"><svg><use href="#sunI"/></svg><span id="lightTime">晨曦 · 06:12</span></div></div>
+<button class="map-card" id="mapBtn" title="查看山野路线"><span class="map-heading"><span id="districtName">白帆渔港</span><b>N ↑</b></span><svg id="miniMap" viewBox="0 0 180 85" aria-label="当前路线位置"></svg><span class="map-caption"><b id="routeKm">0.00</b> / <span class="trailLength"></span> km</span></button>
+<div class="scene-bottom"><div class="riding-state"><span></span><b id="rideStatus">骑行中</b></div><div class="view-controls"><button id="watchBtn" aria-pressed="false" title="切换观景镜头（B）"><svg><use href="#watchI"/></svg><span>观湖</span></button><button id="cameraBtn"><svg><use href="#cameraI"/></svg><span>跟随视角</span></button></div></div>
+<span id="encounter" role="status" hidden></span><button id="restartRide" hidden>从渔港再出发</button>
 </section>
 <section class="dashboard" aria-label="骑行仪表和控制"><div class="telemetry"><div class="speed"><svg id="gauge" viewBox="0 0 58 52" aria-hidden="true"></svg><div><label>当前速度</label><div><strong id="speed">18</strong> <small>km/h</small></div></div></div>
 <div class="stat"><label><svg><use href="#routeI"/></svg>骑行距离</label><div><b id="distance">0.00</b> <small>km</small></div></div><div class="stat"><label><svg><use href="#clockI"/></svg>骑行时间</label><div><b id="elapsed">00:00</b></div></div></div>
-<div class="controls"><div class="key-group"><label>转向</label><div><button data-key="left" aria-label="向左转">←</button><button data-key="right" aria-label="向右转">→</button></div></div><div class="key-group"><label>加速 / 减速</label><div><button data-key="up" aria-label="加速">↑</button><button data-key="down" aria-label="减速">↓</button></div></div><button id="pauseBtn" title="暂停（空格）" aria-label="暂停"><svg><use href="#pauseI"/></svg></button></div></section>
+<div class="controls"><div class="key-group"><label>转向</label><div><button data-key="left" aria-label="向左转">←</button><button data-key="right" aria-label="向右转">→</button></div></div><div class="key-group"><label>加速 / 减速</label><div><button data-key="up" aria-label="加速">↑</button><button data-key="down" aria-label="减速">↓</button></div></div></div></section>
 </main>
-<footer><span class="edition"><i></i> PELICAN RIDE <b>/</b> 湖岸漫游</span><span><svg><use href="#keyboardI"/></svg> 拖动环视 · 滚轮缩放 · 方向键骑行 <b>·</b> 空格暂停</span></footer>
-<dialog id="guide"><div class="guide-top"><span class="eyebrow">RIDE GUIDE</span><button id="closeGuide" class="round" aria-label="关闭路线手册"><svg><use href="#closeI"/></svg></button></div><h2>琥珀湖环线</h2><p>沿湖一圈 3.20 公里。浅水里有鳟鱼结群，也有白天鹅带着灰绒幼鸟游过芦苇。点「观湖」或按 B 可以近看，再按一次回到车后。沿途还会遇见跃鱼、雁群和热气球。约四分钟经历一个昼夜，天暗时路灯和车头灯会自动点亮。</p><svg id="largeMap" viewBox="0 0 180 85" aria-label="环湖路线图"></svg><ol id="stops"></ol><p class="guide-hint">向左拖向左看，向右拖向右看。滚轮或双指捏合缩放，右键拖动或双指移动可平移镜头。双击场景复位。按住方向键、WASD 或屏幕按钮控制骑行。空格暂停，C 切换镜头。</p><button id="backRide">回到骑行</button></dialog>
+<footer><span class="edition"><i></i> PELICAN RIDE <b>/</b> 山野漫游</span><span><svg><use href="#keyboardI"/></svg> 拖动环视 · 滚轮缩放 · 方向键骑行 <b>·</b> B 观景</span></footer>
+<dialog id="guide"><div class="guide-top"><span class="eyebrow">RIDE GUIDE</span><button id="closeGuide" class="round" aria-label="关闭路线手册"><svg><use href="#closeI"/></svg></button></div><h2>琥珀山径</h2><p>从白帆渔港到赤岩回廊，全程 <span class="trailLength"></span> 公里。沿山路前行，也可以选择下方任一路段出发。</p><svg id="largeMap" viewBox="0 0 180 85" aria-label="山径路线图"></svg><ol id="stops"></ol><p class="guide-hint">向左拖向左看，向右拖向右看。滚轮或双指捏合缩放，右键拖动或双指移动可平移镜头。双击场景复位。按住方向键、WASD 或屏幕按钮控制骑行。按 B 观景，在水边可近看天鹅和鱼群，C 切换镜头。空格可暂停或继续；按加速也可继续。</p><button id="backRide">回到骑行</button></dialog>
 </body></html>

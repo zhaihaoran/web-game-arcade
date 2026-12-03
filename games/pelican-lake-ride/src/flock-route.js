@@ -7,16 +7,17 @@ export const FLIGHT_DURATION = 64;
 // including the outside wingtip of the fourth pair, while following lake bends.
 export function sampleFlock(world, section, seconds, index) {
   const time = T.MathUtils.clamp(seconds, 0, FLIGHT_DURATION);
-  function centerAt(t) {
-    const near=Math.min(t,16), departure=Math.max(0,t-16);
-    const advance=near*(2.2+2.8*near/16)+7.8*departure;
-    const outward=1.85*(departure-3*(1-Math.exp(-departure/3)));
-    const offshore=-37-5*T.MathUtils.smoothstep(near/16,.28,.95)-outward;
-    return world.point(section+29+advance,offshore);
-  }
-  const center=centerAt(time);
-  const forward=centerAt(time+.03).sub(center).setY(0).normalize();
-  const right = new T.Vector3(forward.z, 0, -forward.x);
+  const launchAt=section+29;
+  const shoreForward=world.point(launchAt+1).sub(world.point(launchAt)).setY(0).normalize();
+  const shoreRight=new T.Vector3(shoreForward.z,0,-shoreForward.x);
+  const near=Math.min(time,16),departure=Math.max(0,time-16);
+  const advance=near*(2.2+2.8*near/16)+7.8*departure;
+  const outward=.30*time+1.85*(departure-3*(1-Math.exp(-departure/3)));
+  const forward=shoreForward.clone().multiplyScalar(time<16?2.2+.35*time:7.8)
+    .addScaledVector(shoreRight,-.30-1.85*(1-Math.exp(-departure/3))).normalize();
+  const right=new T.Vector3(forward.z,0,-forward.x);
+  const center=world.point(launchAt,world.bankWidth(launchAt)-56)
+    .addScaledVector(shoreForward,advance).addScaledVector(shoreRight,-outward);
   const rank = Math.ceil(index / 2);
   const side = index === 0 ? 0 : index % 2 ? -1 : 1;
   const position = center.addScaledVector(forward, -rank * 3.2)

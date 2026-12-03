@@ -133,13 +133,15 @@ export function createLakeLife(scene,world){
     for(let slot=nearest-2;slot<=nearest+3;slot++){
       const pool=pools[T.MathUtils.euclideanModulo(slot,6)],at=slot*BAY_SPACING+FIRST_BAY;
       const {root,animals,swans}=pool;
+      root.visible=at>=0&&at<=world.length&&world.waterWidth(at)>37;
+      if(!root.visible)continue;
       if(slot!==pool.slot){
         const offset=world.bankWidth(at)-(swans?16:11);
         const p=world.point(at,offset),ahead=world.point(at+1,offset);
         root.position.set(p.x,waterY,p.z);root.rotation.y=Math.atan2(ahead.x-p.x,ahead.z-p.z);
         pool.slot=slot;
       }
-      const phase=s.time*(swans?.115:.235)+(T.MathUtils.euclideanModulo(slot,40)%11)*.69;
+      const phase=s.time*(swans?.115:.235)+(T.MathUtils.euclideanModulo(slot,world.length/BAY_SPACING)%11)*.69;
       const rx=swans?3.9:3.4,rz=swans?5.4:4.2;
       animals.forEach(({animal,trail},i)=>{
         const t=phase-i*(swans?.52:.27),spread=swans?(i===1?1.38:i>=2?.65*Math.sin(i*2.4):0):1.09*Math.sin(i*2.4);
