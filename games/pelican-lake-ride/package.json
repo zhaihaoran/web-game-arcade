@@ -1,0 +1,7 @@
+{
+  "name":"amber-lake-pelican-ride",
+  "private":true,
+  "scripts":{"build":"esbuild src/entry.js --bundle --minify --target=es2020 --outfile=dist/scene3d.js"},
+  "dependencies":{"three":"0.179.1"},
+  "devDependencies":{"esbuild":"0.25.12"}
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,"><meta name="theme-color" content="#f8f4e7"><title>琥珀湖环线 · 鹈鹕骑行社</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="course.js"></script><script defer src="scene3d.js"></script><script defer src="ride.js"></script>
+</head>
+<body>
+<svg class="library" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="brand" viewBox="0 0 52 52"><rect width="52" height="52" rx="15" fill="#26473c"/><circle cx="36" cy="13" r="5.3" fill="#ffbf66"/><path d="M5 31q10 1 14-7 4-11 10-9 5 1 5 6l12 4-14 1q-2 13-15 13-8-1-12-8Z" fill="#fff4d6"/><path d="m31 22 16 3q-4 7-12 4l-4-4" fill="#f38f54"/><circle cx="29.8" cy="20.2" r="1.4" fill="#25463b"/><path d="M12 40q11 5 24-1" stroke="#8fb29a" stroke-width="1.5" fill="none"/></symbol>
+<symbol id="routeI" viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 4v14m6-12v14"/></symbol>
+<symbol id="soundOff" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 10l5 5m0-5-5 5"/></symbol><symbol id="soundOn" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8q5 4 0 8m2-11q8 7 0 14"/></symbol>
+<symbol id="expandI" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+<symbol id="moonI" viewBox="0 0 24 24"><path d="M19.5 15a8.5 8.5 0 0 1-10-11A8.8 8.8 0 1 0 19.5 15Z"/></symbol><symbol id="sunI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="cameraI" viewBox="0 0 24 24"><path d="M3 7h5l1.5-3h5l2 3H21v13H3z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+<symbol id="pinI" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+<symbol id="clockI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="pauseI" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol><symbol id="playI" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="closeI" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol><symbol id="keyboardI" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8"/></symbol>
+</defs></svg>
+<header><div class="identity"><svg class="brand"><use href="#brand"/></svg><div><strong>鹈鹕骑行社</strong><small>PELICAN CYCLING CLUB</small></div></div>
+<nav><button id="routeBtn" class="nav-route"><svg><use href="#routeI"/></svg><span>路线手册</span></button><i></i><button class="round" id="audioBtn" aria-label="开启环境音" title="开启环境音" aria-pressed="false"><svg><use href="#soundOff"/></svg></button><button class="round" id="fullBtn" aria-label="全屏" title="全屏"><svg><use href="#expandI"/></svg></button></nav></header>
+<main><section id="stage" aria-label="琥珀湖环湖公路骑行场景"><div id="viewport" aria-label="三维骑行场景，拖动旋转镜头，滚轮缩放，右键拖动平移"></div><div class="paper"></div>
+<div class="scene-title"><div class="eyebrow"><b></b>AMBER LAKE LOOP</div><h1>琥珀湖环线</h1><div class="weather"><svg><use href="#sunI"/></svg><span id="lightTime">晨曦 · 06:12</span></div></div>
+<button class="map-card" id="mapBtn" title="查看环湖路线"><span class="map-heading">环湖路线 <b>N ↑</b></span><svg id="miniMap" viewBox="0 0 180 85" aria-label="当前环湖位置"></svg><span class="map-caption">第 <b id="lap">1</b> 圈 <i></i> 3.20 km</span></button>
+<div class="scene-bottom"><div class="riding-state"><span></span><b id="rideStatus">骑行中</b></div><div class="view-controls"><button id="cameraBtn"><svg><use href="#cameraI"/></svg><span>跟随视角</span></button></div></div>
+<span id="encounter" role="status" hidden></span><div class="pause-screen" hidden><button id="resumeBtn"><svg><use href="#playI"/></svg>继续骑行</button></div>
+</section>
+<section class="dashboard" aria-label="骑行仪表和控制"><div class="telemetry"><div class="speed"><svg id="gauge" viewBox="0 0 58 52" aria-hidden="true"></svg><div><label>当前速度</label><div><strong id="speed">18</strong> <small>km/h</small></div></div></div>
+<div class="stat"><label><svg><use href="#routeI"/></svg>骑行距离</label><div><b id="distance">0.00</b> <small>km</small></div></div><div class="stat"><label><svg><use href="#clockI"/></svg>骑行时间</label><div><b id="elapsed">00:00</b></div></div></div>
+<div class="controls"><div class="key-group"><label>转向</label><div><button data-key="left" aria-label="向左转">←</button><button data-key="right" aria-label="向右转">→</button></div></div><div class="key-group"><label>加速 / 减速</label><div><button data-key="up" aria-label="加速">↑</button><button data-key="down" aria-label="减速">↓</button></div></div><button id="pauseBtn" title="暂停（空格）" aria-label="暂停"><svg><use href="#pauseI"/></svg></button></div></section>
+</main>
+<footer><span class="edition"><i></i> PELICAN RIDE <b>/</b> 湖岸漫游</span><span><svg><use href="#keyboardI"/></svg> 拖动环视 · 滚轮缩放 · 方向键骑行 <b>·</b> 空格暂停</span></footer>
+<dialog id="guide"><div class="guide-top"><span class="eyebrow">RIDE GUIDE</span><button id="closeGuide" class="round" aria-label="关闭路线手册"><svg><use href="#closeI"/></svg></button></div><h2>琥珀湖环线</h2><p>沿湖一圈 3.20 公里。留意浅湾的跃鱼、起飞的雁群和岸边升起的热气球。约四分钟经历一个昼夜，天暗时路灯和车头灯会自动点亮。</p><svg id="largeMap" viewBox="0 0 180 85" aria-label="环湖路线图"></svg><ol id="stops"></ol><p class="guide-hint">拖动环视，滚轮或双指捏合缩放，右键拖动或双指移动可平移镜头。双击场景复位。按住方向键、WASD 或屏幕按钮控制骑行。空格暂停，C 切换镜头。</p><button id="backRide">回到骑行</button></dialog>
+</body></html>
