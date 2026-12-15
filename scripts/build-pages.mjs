@@ -22,7 +22,8 @@ function escapeHTML(value) {
 function gameCard(name, metadata, cover) {
   const title = escapeHTML(metadata.title || name);
   const url = './games/' + encodeURIComponent(name) + '/';
-  const playLabel = '开始游戏 · ' + title;
+  const action = escapeHTML(metadata.action || '开始游戏');
+  const playLabel = action + ' · ' + title;
   const artwork = cover ? '<a class="cover" href="' + url + '" tabindex="-1" aria-hidden="true"><img src="' + cover + '" alt=""></a>' : '';
   const tag = (key, element, className = '') => metadata[key]
     ? '<' + element + (className ? ' class="' + className + '"' : '') + '>' + escapeHTML(metadata[key]) + '</' + element + '>'
@@ -30,7 +31,7 @@ function gameCard(name, metadata, cover) {
   return '<article class="game' + (cover ? '' : ' without-cover') + '">' + artwork +
     '<div class="details">' + tag('genre', 'span', 'category') + '<h2>' + title + '</h2>' +
     tag('subtitle', 'h3') + tag('description', 'p') +
-    '<div class="actions"><a class="play" href="' + url + '" aria-label="' + playLabel + '">开始游戏</a>' +
+    '<div class="actions"><a class="play" href="' + url + '" aria-label="' + playLabel + '">' + action + '</a>' +
     tag('controls', 'span', 'controls') + '</div></div></article>';
 }
 

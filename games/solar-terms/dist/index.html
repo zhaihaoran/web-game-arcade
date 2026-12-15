@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf5e9">
+  <title>二十四节气 · 四时画卷</title>
+  <link rel="icon" href="assets/seal.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <filter id="brush" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".36 .6" numOctaves="3" result="fibres" seed="14"/>
+        <feDisplacementMap in="SourceGraphic" in2="fibres" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <symbol id="ring" viewBox="0 0 56 56">
+        <path d="M38 5C25 1 8 12 6 26c-2 14 9 24 21 24 15 0 25-10 25-23 0-12-10-22-22-22C20 5 12 11 9 18c-2 4-3 12-1 17C3 27 10 11 20 8 36 1 50 15 49 28c-1 11-8 20-22 20-9 0-19-8-19-19C8 15 24 2 38 5Z" fill="currentColor"/>
+        <path d="M14 47C6 42 3 34 4 25 6 8 26-2 40 6M37 50c8-3 13-8 16-17M43 13q5 5 5 11" stroke="currentColor" stroke-width=".75" fill="none"/>
+      </symbol>
+      <symbol id="cloud" viewBox="0 0 91 26">
+        <g stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="1.1">
+          <path d="M90 13H46c-5 0-5 7 0 7h10c5 0 5-7 0-7H31c-7 0-7-10 0-10h18c7 0 7 10 0 10H10a3 3 0 0 1 0-6h9m12 0h14M1 17h30a2.7 2.7 0 0 1 0 5H18"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+  <main id="scroll" aria-label="二十四节气动画">
+    <div id="stage" aria-hidden="true">
+      <div id="painting">
+        <img src="assets/art/spring.webp" alt="" draggable="false" fetchpriority="high">
+        <img src="assets/art/summer.webp" alt="" draggable="false">
+        <img src="assets/art/autumn.webp" alt="" draggable="false">
+        <img src="assets/art/winter.webp" alt="" draggable="false">
+        <img class="pair" src="assets/art/spring-pair.webp" alt="" draggable="false">
+        <img class="pair second" src="assets/art/spring-pair.webp" alt="" draggable="false">
+        <img class="pair" src="assets/art/summer-pair.webp" alt="" draggable="false">
+        <img class="pair second" src="assets/art/summer-pair.webp" alt="" draggable="false">
+        <img class="pair" src="assets/art/autumn-pair.webp" alt="" draggable="false">
+        <img class="pair second" src="assets/art/autumn-pair.webp" alt="" draggable="false">
+        <img class="pair" src="assets/art/winter-pair.webp" alt="" draggable="false">
+        <img class="pair second" src="assets/art/winter-pair.webp" alt="" draggable="false">
+        <canvas id="wash"></canvas>
+      </div>
+      <div class="rice"></div>
+      <canvas id="air"></canvas>
+    </div>
+    <header>
+      <div class="logo"><img src="assets/seal.svg" alt="">二十四节气</div>
+      <nav id="seasons" aria-label="选择季节"></nav>
+      <div class="tools">
+        <button id="tour" type="button" aria-pressed="false" title="切换到四季连播">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 9A9.2 9.2 0 0 1 20 7.3L21.3 9M21.3 4V9h-5M20.7 15a9.2 9.2 0 0 1-16.7 1.7L2.7 15m0 5v-5h5"/><path class="turn" d="m10.4 9.2 4.6 2.8-4.6 2.8Z"/></svg>
+          <span>四季连播</span>
+        </button>
+        <button id="sound" class="round" aria-pressed="false" title="开启乐声" aria-label="开启乐声">
+          <svg viewBox="0 0 24 24" class="mute-icon" aria-hidden="true">
+            <path d="M11 4.3 7 7.6M4.75 8H3.5A1.5 1.5 0 0 0 2 9.5v5A1.5 1.5 0 0 0 3.5 16H6l5 4v-7M11 4.3v3.3M15 7.8q2.7 2.15 1.7 5.2M18.1 4.8q5.2 4.8 1.6 11M3 3l18 18"/>
+          </svg>
+          <svg viewBox="0 0 24 24" class="audible-icon" aria-hidden="true">
+            <path d="M11 4.3 6 8H3.5A1.5 1.5 0 0 0 2 9.5v5A1.5 1.5 0 0 0 3.5 16H6l5 4ZM15 7.8c2.8 2.4 2.8 6 0 8.4M18 4.8c5 4.2 5 10.2 0 14.4"/>
+          </svg>
+        </button>
+        <button id="full" class="round" aria-label="全屏观赏" title="全屏观赏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5"/><path class="shrink" d="M8 4v5H3M21 9h-5V4M16 20v-5h5M3 15h5v5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="story">
+      <article id="caption" aria-live="off" aria-atomic="true">
+        <div class="date">
+          <svg viewBox="0 0 38 25" aria-hidden="true"><path d="M1 18.5h36m-29 3h22m-17 3h12M9 18.5a10 10 0 0 1 20 0M19 1v4M10 3.8l2 3M28 3.8l-2 3m-22 3 3 2m27-2-3 2"/></svg>
+          <time></time>
+        </div>
+        <div class="title">
+          <h1><span class="glyph"></span><span class="glyph"></span></h1>
+          <span id="stamp"></span>
+        </div>
+        <p id="phenology" aria-label="节气三候"></p>
+      </article>
+      <div class="playback" role="group" aria-label="画卷播放">
+        <button id="previous" title="上一个节气（←）" aria-label="上一个节气" class="step">
+          <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M26 12H2M11 4l-9 8 9 8"/></svg>
+        </button>
+        <button id="play" title="暂停（空格）" aria-label="暂停" class="playing">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <circle cx="30" cy="30" r="28" class="track"/>
+            <circle cx="30" cy="30" r="28" class="progress" pathLength="1" transform="rotate(-90 30 30)"/>
+            <circle cx="30" cy="30" r="23.7" class="disc"/>
+            <path class="pause-icon" d="M25.8 23v14M34.2 23v14"/>
+            <path class="play-icon" d="m25 20 15 10-15 10Z"/>
+          </svg>
+        </button>
+        <button id="next" title="下一个节气（→）" aria-label="下一个节气" class="step">
+          <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 12h24M17 4l9 8-9 8"/></svg>
+        </button>
+        <div class="count"><span id="index"></span><i></i>24</div>
+      </div>
+    </div>
+
+    <nav id="timeline" aria-label="选择节气">
+      <svg class="cloud" aria-hidden="true"><use href="#cloud"/></svg>
+      <div id="terms"></div>
+      <svg class="cloud" aria-hidden="true"><use href="#cloud"/></svg>
+    </nav>
+    <noscript>请开启 JavaScript，观看二十四节气动画。</noscript>
+  </main>
+  <script src="terms.js"></script>
+  <script src="wash.js"></script>
+  <script src="wind.js"></script>
+  <script src="animation.js"></script>
+  <script src="music.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
