@@ -122,7 +122,7 @@ nav em{font-size:11px;font-style:normal;background:#efe2c6;color:#865c23;padding
 #clipOpen{background:var(--green);color:white;height:37px;padding:0 14px}
 #clipOpen svg{height:15px;width:15px;fill:currentColor}
 #clipOpen small{font:500 12px Menlo,monospace;color:#ffdc9f}
-#radar{position:absolute;left:var(--anchor);width:var(--mapW);bottom:clamp(7px,1.35vw,15px);border:0;display:block;padding:0;box-shadow:0 3px 14px #09202231;border-radius:10px;transition:width .16s;overflow:hidden}
+#radar{position:absolute;right:var(--anchor);width:var(--mapW);top:clamp(7px,1.35vw,15px);border:0;display:block;padding:0;box-shadow:0 3px 14px #09202231;border-radius:10px;transition:width .16s;overflow:hidden}
 #radar:hover{background:none}
 #radar.wide{width:min(356px,calc(100% - var(--anchor) * 2 - 1px))}
 #location{display:block;width:100%;height:auto}
@@ -132,11 +132,25 @@ nav em{font-size:11px;font-style:normal;background:#efe2c6;color:#865c23;padding
 #premiere{background:#102524;color:white;max-width:100vw;max-height:100dvh;padding:0;border:0;border-radius:18px;overflow:hidden}
 #premiere::backdrop{background:#061811d9;backdrop-filter:blur(8px)}
 .filmBar{height:48px;display:flex;align-items:center;padding:0 12px 0 17px;gap:12px}
-.filmBar span{font-size:12px;color:#cdded8;margin-right:auto}
+.filmBar strong{white-space:nowrap;margin-right:auto}
+.filmBar small{font:12px Menlo,monospace;color:#b9cfc8}
+#insetSwitch{font-size:12px;border:1px solid #ffffff45;height:31px;padding-inline:10px;color:#f3f6ed}
+#insetSwitch:hover{background:#ffffff15}
 #clipClose{width:33px;height:33px}
 #clipClose:hover{background:#ffffff17}
 #reelFrame{height:min(80dvh,calc(100dvh - 131px),161vw,915px);min-width:min(284px,90vw);aspect-ratio:9/16;margin:auto;background:#061918}
-#reelFrame video{width:100%;height:100%;display:block;object-fit:contain}
+#reelFrame{position:relative}
+#filmView{height:100%;aspect-ratio:9/16;position:relative;margin:auto;container-type:inline-size}
+#movie{width:100%;height:100%;display:block;object-fit:contain}
+#inset{position:absolute;pointer-events:none;overflow:hidden;aspect-ratio:9/16;border-radius:2.04cqw;box-shadow:0 0 0 .37cqw #fffdf4,0 .55cqw 2.3cqw #001b1c6b;background:#14221d}
+#inset #real{display:block;position:absolute;object-fit:fill}
+#inset #real:not(.square,.baked){inset:0;width:100%;height:100%}
+#inset:after{content:'实拍';position:absolute;top:1.2cqw;left:1.2cqw;color:white;background:#0a201fd9;border-radius:9cqw;padding:.53cqw 1.5cqw;font-size:2.6cqw;line-height:1.3}
+#inset:has(.baked):after{display:none}
+#real.baked{left:-15.277778%;top:-243.75%;width:375%;height:375%}
+#videoError{position:absolute;top:18%;left:6%;width:88%;font-size:13px;color:white;background:#102524e8;padding:10px 14px;border-radius:10px;pointer-events:none}
+#screen .pane span{top:auto;bottom:clamp(7px,1.35vw,15px)}
+@media(max-width:360px){.filmBar{gap:5px;padding-inline:9px}.filmBar small{display:none}#clipOpen svg{display:none}}
 .filmActions{display:flex;gap:9px;justify-content:center;padding:10px 6px max(10px,env(safe-area-inset-bottom))}
 .filmActions button{font-size:14px;height:40px;padding:0 15px;color:#f9f7ed;border:1px solid #59736d}
 #takeOver{color:#163a32;background:#eee9d8;border-color:transparent}
@@ -187,7 +201,7 @@ THE SOFTWARE.
 <header>
  <a id="backHome" href="../" class="ghost" aria-label="回全屋"><svg viewBox="0 0 24 24"><path d="M19 12H4m7-7-7 7 7 7"/></svg>回全屋</a>
  <h1><span>日光里的家 <i></i></span>镜头对照</h1>
- <button id="clipOpen" data-ic="play" data-file="./sunlit-13a7fc0bf367.mp4" aria-label="观看 64 秒一镜慢游">慢游 <small>64s</small></button>
+ <button id="clipOpen" data-ic="play" data-file="./sunlit-ce0bf6f9dd46.mp4" aria-label="观看 54 秒全屋漫游">看视频 <small>54s</small></button>
  <label id="fileLabel" class="ghost"><svg viewBox="0 0 24 24"><path d="M2 6h13v12H2zM15 10l7-4v12l-7-4Z"/></svg><span id="fileText">选择实拍</span><input type="file" id="media" accept="video/*" aria-label="选择本地实拍视频"></label>
  <button id="remove" hidden data-ic="close" title="移除实拍"></button>
 </header>
@@ -211,7 +225,7 @@ THE SOFTWARE.
   </div>
   <div class="deck">
     <div class="track"><strong id="shotName"></strong><span id="sourceAt"></span></div>
-    <div class="timeline"><output id="clock"></output><input type="range" id="time" min="0" step="0.03333333333333333" aria-label="成片进度"><output id="total">01:56</output></div>
+    <div class="timeline"><output id="clock"></output><input type="range" id="time" min="0" step="0.03333333333333333" aria-label="成片进度"><output id="total">00:54</output></div>
     <div class="transport">
      <button id="speed">1×</button>
      <div class="steps"><button id="prev" data-ic="back" title="上一镜"></button><button id="toggle" aria-label="播放"></button><button id="next" data-ic="next" title="下一镜"></button></div>
@@ -225,14 +239,14 @@ THE SOFTWARE.
    <div class="choose"><select id="fit" aria-label="选择右侧方案"></select><a id="design">进试搭 <span>↗</span></a></div>
    <p id="tip" role="status">可选择原片在本机同步对照，视频不会上传。</p>
   </div>
-  <div class="listTitle"><h2>镜头目录</h2><span>15 镜 · 1 分 56 秒</span></div>
+  <div class="listTitle"><h2>镜头目录</h2><span>15 镜 · 54 秒</span></div>
   <nav id="shots" aria-label="按成片编号选镜头"></nav>
  </aside>
 </main>
-<dialog id="premiere" aria-label="日光里的家 · 一镜慢游">
- <div class="filmBar"><strong>日光里的家</strong><span>一镜慢游 · 64 秒</span><button id="clipClose" title="关闭短片" data-ic="close"></button></div>
- <div id="reelFrame"></div>
- <div class="filmActions"><button id="continue" data-ic="compare">对照本段</button><button id="takeOver" data-ic="walk">原地漫游</button></div>
+<dialog id="premiere" aria-label="日光里的家 · 全屋漫游">
+ <div class="filmBar"><strong>全屋漫游 <small>54s</small></strong><button id="insetSwitch">＋ 选择实拍</button><input type="file" hidden id="insetFile" accept="video/*" aria-label="添加本机实拍"><button id="clipClose" title="关闭短片" data-ic="close"></button></div>
+ <div id="reelFrame"><div id="filmView"><div id="inset" hidden></div></div><div id="videoError" role="status" hidden></div></div>
+ <div class="filmActions"><button id="continue" data-ic="compare">对照此帧</button><button id="takeOver" data-ic="walk">原地漫游</button></div>
 </dialog>
 
-<script type="module" src="../assets/match-2JXUEJZ3.js"></script></body></html>
+<script type="module" src="../assets/match-P6HKVXPO.js"></script></body></html>
