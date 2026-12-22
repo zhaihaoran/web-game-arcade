@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f7f2"><link rel="icon" href="data:,">
+<title>日光里的家 · 玄关隔断与转角柜</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--green:#214f43;--leaf:#e2ece4;--muted:#748078;--ink:#243730;--paper:#fbfaf6;--line:#dfdfd4;--header:64px;--gap:clamp(16px,2vw,36px)}
+html,body{margin:0;overflow:hidden;height:100%;font:14px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);user-select:none;overscroll-behavior:none}
+button{white-space:nowrap;font:inherit;color:inherit;font-weight:500;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0;cursor:pointer;border-radius:10px;transition:background .14s,color .14s}
+button:focus-visible,input:focus-visible{outline:3px solid #ce9a53;outline-offset:2px}
+button:hover{background:#e9ece5}button:disabled{opacity:.7;cursor:default}
+.ic{flex:none;width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+h1,h2,h3,p{margin:0}h1{font-size:23px;font-weight:620;letter-spacing:1px}h2{font-size:17px;font-weight:600}h3{font-size:15px}
+header,.brand,.actions,.panelHead,.setting,#lighting,#time,.dialoghead,.seg,.topbar,#state,#cameras{display:flex;align-items:center}
+header,.panelHead,.setting,.dialoghead,.topbar{justify-content:space-between}
+header{height:calc(var(--header) + env(safe-area-inset-top));border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) var(--gap) 0;color:var(--green)}
+.brand{gap:11px;font-size:16px;font-weight:600}.brand span{font-size:18px;letter-spacing:1px}.brand i{width:1px;height:18px;background:var(--line);margin:0 6px}
+.actions{gap:8px}.actions button,.dialoghead button{height:38px;min-width:38px;padding:0 12px;border-radius:20px;font-size:13px}#help,.dialoghead button{padding:0}#ref{border:1px solid #cbd4ca}#ref svg{width:15px}#save{background:var(--green);color:white}#save:hover{background:#16382e}
+main{display:grid;height:calc(100% - var(--header) - env(safe-area-inset-top));grid-template-columns:minmax(0,1fr) clamp(328px,26vw,399px)}
+#view{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(#f8f5ee,#e3dfd6)}
+#scene{display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
+#scene:active{cursor:grabbing}
+.glass{background:#fffefaee;border:1px solid #ffffff87;box-shadow:0 2px 14px #27190714,0 0 0 1px #43281408;backdrop-filter:blur(15px)}
+.topbar{position:absolute;top:20px;left:22px;right:22px;pointer-events:none}
+#state,#hold{height:41px;padding:0 15px;gap:8px;font-size:13px;border-radius:25px}
+#state i{width:7px;height:7px;border-radius:50%;background:#c3935e}
+#state strong{font-weight:600}#hold{pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
+#hold:active,.holding #hold{color:white;background:var(--green)}
+#tools{position:absolute;right:20px;top:50%;transform:translateY(-50%);padding:4px;border-radius:26px;display:flex;flex-direction:column;gap:1px}
+#tools button{height:38px;width:38px;border-radius:50%}
+#foot{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));max-width:calc(100% - 32px);transform:translateX(-50%);text-align:center;pointer-events:none}
+#hint{margin:0 auto 12px;font-size:12px;width:max-content;color:white;background:#14211e92;padding:6px 14px;border-radius:18px;line-height:1.4;backdrop-filter:blur(7px)}
+#cameras{pointer-events:auto;border-radius:32px;padding:5px;gap:2px;overflow:auto;scrollbar-width:none;max-width:100%}
+#cameras button{height:36px;font-size:13px;padding:0 13px;flex-shrink:0;border-radius:21px}
+#cameras button.on,.seg button.on,#lighting button.on{background:var(--green);color:white}
+#stick{position:absolute;display:none;bottom:102px;left:20px;width:92px;height:92px;touch-action:none;border-radius:50%;background:#15281e2e;border:1px solid #ffffffa1;backdrop-filter:blur(3px)}
+#stick i{display:block;width:36px;height:36px;border-radius:50%;background:#ffffffee;position:absolute;left:27px;top:27px}
+#toast{position:absolute;top:26%;left:50%;transform:translateX(-50%);font-size:13px;color:white;background:#1c302be0;padding:8px 16px;border-radius:22px;display:none;pointer-events:none;white-space:nowrap}
+#boot{position:absolute;inset:0;background:#f7f4ee;display:grid;justify-items:center;place-content:center;gap:13px}
+#boot i{width:30px;height:30px;border-radius:50%;border:3px solid #e3e4d5;border-top-color:var(--green);animation:spin 1s infinite linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+aside{overflow:auto;overscroll-behavior:contain;padding:clamp(18px,2vw,30px) clamp(17px,1.75vw,30px) max(18px,env(safe-area-inset-bottom));background:var(--paper);border-left:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#c6c7bb transparent}
+#reset{height:32px;gap:4px;color:var(--muted);font-size:12px}#reset .ic{width:15px}
+.seg{border-radius:13px;padding:4px;gap:2px;background:#edeee7;margin:19px 0 15px}
+.seg button{font-size:13px;flex:1;height:34px}
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.option{display:block;border-radius:13px;border:1px solid var(--line);background:#fff;position:relative;overflow:hidden;text-align:left}
+.option img{display:block;width:100%;aspect-ratio:1.56;object-fit:cover}
+.option .caption{display:flex;gap:6px;align-items:center;padding:8px 10px;font-size:13px}
+.option .code{font-weight:670;font-family:system-ui;color:#738478;font-size:11px}
+.option.on,.option:hover{box-shadow:0 0 0 1.5px var(--green);border-color:var(--green)}
+.option.on{background:var(--leaf)}
+.option.on:after{content:"✓";font-size:13px;line-height:20px;text-align:center;background:var(--green);color:white;width:20px;height:20px;border-radius:50%;position:absolute;right:7px;top:7px}
+.explain{margin:21px 0 19px}
+#detail,.explain #note,dialog p{font-size:13px;line-height:1.77;color:#5a645f;margin-top:7px}
+.explain #note{font-size:12px;color:#745838;border-left:2px solid #cfaa74;padding-left:10px;margin-top:12px}
+.lights{margin-top:3px;border-top:1px solid var(--line);padding:15px 0 9px}
+#lighting{gap:5px}#lighting button{border:1px solid var(--line);font-size:13px;border-radius:20px;width:34px;height:34px}
+#time{gap:14px;margin:9px 0 0}#hour{accent-color:var(--green);height:28px;flex:1;min-width:0}
+#hourLabel{font-size:16px;font-variant-numeric:tabular-nums}
+small,.bottomline{color:#777e75;font-size:11px}.bottomline{margin-top:6px;line-height:1.6}
+dialog{border:0;border-radius:21px;background:var(--paper);color:var(--ink);width:min(446px,92vw);max-height:90dvh;padding:17px 21px 20px}
+dialog::backdrop{background:#101a18ab;backdrop-filter:blur(6px)}.dialoghead h2{font-size:18px}dialog h3{margin-top:15px}
+#clip{display:block;margin:auto;max-width:100%;height:clamp(120px,100dvh - 300px,620px);aspect-ratio:9/16;border-radius:13px;background:#262625}
+#frameSelect{margin:10px 0 14px}
+.clean main{display:block;height:100%}.clean #view{height:100%}.clean :is(header,aside,.topbar,#foot,#stick,#tools button:not(#expand)){display:none!important}.clean #tools{opacity:.64;top:auto;bottom:12px;transform:none}
+@media(pointer:coarse){#stick{display:block}#hint{display:none}}
+@media(max-width:1100px){#cameras button{padding:0 10px;font-size:12px}#foot{width:max-content}}
+@media(max-height:795px) and (min-width:761px){.option img{aspect-ratio:1.87}.explain{margin:14px 0}.seg{margin:12px 0}.lights{padding-top:11px}.option .caption{padding:6px 9px}}
+@media(max-width:850px) and (orientation:portrait){
+ :root{--header:52px}
+ main{grid-template-columns:auto;grid-template-rows:50% minmax(0,1fr)}
+ header{padding-left:12px;padding-right:10px}.brand{font-size:15px;gap:6px}.brand span,.brand i,#save span{display:none}
+ .actions{gap:5px}.actions button{height:36px}#save{padding:0;width:36px;min-width:36px}
+ aside{border:0;border-top:1px solid var(--line);padding:9px 14px max(14px,env(safe-area-inset-bottom))}
+ .panelHead{display:none}#tabs{margin:0 0 11px}
+ #choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .option{border-radius:10px}.option .caption{padding:6px 2px;font-size:12px;justify-content:center}
+ .caption .code{display:none}.option.on:after{width:16px;line-height:16px;height:16px;font-size:11px;top:4px;right:4px}
+ .option img{aspect-ratio:1.37}
+ .explain{margin:13px 0}h2{font-size:16px}#detail{margin-top:5px;font-size:13px;line-height:1.6}.explain #note{margin-top:7px;line-height:1.5}
+ .lights{padding:10px 0 0}.setting{gap:18px}.setting b{font-size:13px}#lighting{gap:10px}
+ #tools{right:9px;padding:2px}#tools button{width:32px;height:33px}.ic{width:17px;height:17px}
+ #state,#hold{height:32px;font-size:12px;padding:0 10px;gap:5px}.topbar{top:10px;left:10px;right:10px}
+ #foot{bottom:10px;max-width:calc(100% - 20px)}
+ #cameras{gap:0;padding:3px}#cameras button{padding:0 10px;height:33px}
+ #stick{bottom:59px;left:10px;transform-origin:bottom left;transform:scale(.72)}
+ #hint{display:none}
+}
+@media(max-width:350px){.option .caption{font-size:11px}aside{padding-inline:10px}}
+@media(max-height:540px) and (orientation:landscape){
+ :root{--header:45px}
+ header{padding-inline:max(14px,env(safe-area-inset-left))}.brand{font-size:14px}.actions button{height:33px}
+ main{grid-template-columns:minmax(0,1fr) min(33vw,290px)}
+ aside{padding:10px 13px 28px}.panelHead,#hint{display:none}
+ #tabs{margin:0 0 10px}#tabs button{font-size:11px;height:28px}
+ #choices{gap:7px}.option .caption{font-size:11px;padding:5px;justify-content:center}
+ .option img{aspect-ratio:1.92}.option .code{display:none}
+ .topbar{top:8px;left:14px;right:10px}#hold,#state{height:31px;font-size:11px}
+ #foot{bottom:6px}#cameras{padding:3px}#cameras button{height:28px;padding:0 9px;font-size:11px}
+ #tools{right:9px;padding:2px}#tools button{height:30px;width:30px}
+ #stick{bottom:46px;left:13px;transform:scale(.75);transform-origin:bottom left}
+ .explain{margin:10px 0}
+}
+#best{width:100%;height:40px;display:flex;gap:9px;justify-content:flex-start;border:1px solid #d4ded0;margin-top:13px;padding:0 12px;background:#edf2e9;color:var(--green)}
+#best b{font-size:13px;font-weight:550}
+#best span{font-weight:600;font-size:11px;border-right:1px solid #b4c6b3;padding-right:9px}
+#best em{font-style:normal;margin-left:auto;font-size:16px}
+#best.on,#best:hover{color:white;background:var(--green)}
+@media(max-width:850px) and (orientation:portrait){#best{height:35px;margin-top:9px}.explain{margin:10px 0}}
+@media(max-height:540px) and (orientation:landscape){#best{height:33px;margin-top:10px;padding:0 5px;gap:5px}#best b{font-size:11px}#best span{font-size:10px}#best em{display:none}}
+
+#backHome{display:inline-flex;gap:5px;align-items:center;height:38px;padding:0 14px;border:1px solid #cbd4ca;color:var(--green);border-radius:22px;font-size:14px;font-weight:550;text-decoration:none;white-space:nowrap}
+#backHome:hover{background:var(--leaf)}
+header .brand{margin:0 auto 0 18px}
+#backHome svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#videoFiles{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#videoFiles label{background:var(--green);color:white;font-size:14px;position:relative;cursor:pointer;border-radius:13px;padding:9px 18px}
+#videoFiles label:focus-within{outline:2px solid #c49046}
+#pickVideo{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+#clearVideo{padding:8px 10px}
+#film :is(video,button)[hidden]{display:none}
+#film #clip{height:clamp(110px,100dvh - 348px,620px)}
+@media(max-width:680px){
+ header .brand{font-size:14px;margin:0 auto 0 8px}
+ header .brand svg,header .brand i,header .brand span{display:none}
+ #backHome{font-size:13px;padding-inline:9px;gap:3px;height:35px}
+ #save span{display:none}
+ #save,.actions button{padding-inline:8px}
+ .actions{gap:3px}
+}
+@media(max-width:374px){
+ header .brand{display:none}
+ #backHome{font-size:13px;padding-inline:12px}
+ #state{max-width:calc(100% - 116px);font-size:11px}
+ #state strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+}
+</style>
+<link rel="preload" as="image" media="(pointer: coarse), (max-width: 640px)" crossorigin="anonymous" href="../light-mobile-fe7bb8ab9170.png">
+<link rel="preload" as="image" media="(pointer: fine) and (min-width: 641px)" crossorigin="anonymous" href="../light-3ee84c7857d8.png">
+<!-- Three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+</head>
+<body>
+<header>
+ <a id="backHome" href="../" title="带着当前搭配回全屋漫游"><svg viewBox="0 0 24 24"><path d="M19 12H4m7-7-7 7 7 7"/></svg>回全屋</a>
+ <div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14 16 4l12 10M7 12v14h18V12M13 25v-7l4-2 3 2v7"/><circle cx="25" cy="6" r="2.7" fill="#c49046" stroke="none"/></svg><span>日光里的家</span><i></i>餐厅改造</div>
+ <div class="actions">
+  <button id="ref" data-ic="play" aria-label="选择本地视频对照">视频对照</button>
+  <button id="save" data-ic="photo" title="保存当前机位效果图"><span>保存画面</span></button>
+  <button id="help" title="操作说明和尺寸依据" data-ic="help"></button>
+ </div>
+</header>
+<main>
+ <div id="view">
+  <canvas id="scene" tabindex="0" aria-label="三维餐厅，拖动看向四周。可点隔断或转角柜直接选择。"></canvas>
+  <div class="topbar">
+   <div id="state" class="glass"><i></i><strong id="current"></strong></div>
+   <button class="glass" id="hold" data-ic="compare" title="按住和现状比较，或按住空格键">按住看现状</button>
+  </div>
+  <div id="tools" class="glass">
+   <button data-ic="plus" id="zoomIn" title="拉近"></button>
+   <button data-ic="minus" id="zoomOut" title="拉远"></button>
+   <button data-ic="fit" id="home" title="恢复机位"></button>
+   <button data-ic="expand" id="expand" title="只看画面"></button>
+  </div>
+  <div id="stick" aria-label="摇杆移动"><i></i></div>
+  <div id="foot">
+   <p id="hint">点隔断或柜体单独替换 · 拖动环视 · WASD 移动</p>
+   <div id="cameras" class="glass" aria-label="切换机位"></div>
+  </div>
+  <div id="boot"><i></i>正在布置玄关和餐厅…</div>
+  <div id="toast" role="status"></div>
+ </div>
+ <aside>
+  <div class="panelHead"><h1>隔断与转角柜</h1><button data-ic="rotate" id="reset">还原</button></div>
+  <div id="tabs" class="seg" role="group" aria-label="选择替换范围">
+   <button>整套搭配</button><button>只换隔断</button><button>只换转角</button>
+  </div>
+  <div id="choices" aria-label="可选款式"></div>
+  <button id="best"><span>推荐试搭</span><b>柔光玻璃 ＋ 整面高柜</b><em>↗</em></button>
+  <div class="explain">
+    <h2 id="title"></h2>
+    <p id="detail"></p>
+    <div id="note"></div>
+  </div>
+  <div class="lights">
+    <div class="setting"><b>光照</b><div id="lighting" role="group" aria-label="选择季节或夜晚"><button>春</button><button>夏</button><button>秋</button><button>冬</button><button data-ic="moon" title="夜间暖灯"></button></div></div>
+    <div id="time"><output id="hourLabel">11:30</output><input type="range" id="hour" min="240" max="1260" value="690" step="5" aria-label="太阳时"><small>太阳时</small></div>
+  </div>
+  <div class="bottomline">示意模型 · 阳台朝南 · 北纬 35° · 柜体尺寸需现场复核</div>
+ </aside>
+</main>
+<dialog id="film">
+  <div class="dialoghead"><h2>本地视频对照</h2><button data-close data-ic="close" title="关闭"></button></div>
+  <div class="seg" id="frameSelect"><button>入户侧 00:12</button><button>餐厅侧 00:20</button></div>
+  <div id="videoFiles"><label>选择本地视频<input type="file" id="pickVideo" accept="video/*"></label><button id="clearVideo" hidden>移除视频</button></div>
+  <video hidden id="clip" preload="none" playsinline muted controls></video>
+  <p id="filmStatus"></p>
+</dialog>
+<dialog id="guide">
+ <div class="dialoghead"><h2>隔断与转角柜试搭指南</h2><button data-close data-ic="close" title="关闭"></button></div>
+ <h3>先看原来，再换一件</h3>
+ <p>选整套搭配看完整效果。点画面中的隔断或柜体，切换单件款式。切换时机位和光线都保持不变。按住「看现状」或空格键可以临时还原。</p>
+ <h3>走近看，坐下看</h3>
+ <p>拖动环视，滚轮或双指缩放，WASD、方向键或摇杆移动。俯视图可拖动平移。双击画面回到预设视角。数字键 0 至 3 可以选择各个方案。「回全屋」会同步当前的隔断、柜体和光线。</p>
+ <h3>原片里能确认的部分</h3>
+ <p>约 12.5 秒可见隔断的入户面，约 20 秒可见餐厅一侧的连续深色台面、带框柜门、转角玻璃层架及书堆。照片、挂件和日用品只示意位置。餐桌按原片方向摆放，几个方案共用同一张桌子和相同的日用品。</p>
+ <h3>落地前需要核对</h3>
+ <p>先量隔断端头到转角的总长、回折段宽度、柜深、吊顶净高和桌边距离。核实旧玻璃固定方式、对讲机及开关位置、柜门开启空间。画面按图纸比例和视频估算，光线、柜内分区及材质仅供比较。</p>
+</dialog>
+
+<script type="module" src="../assets/dining-YUMHVKSY.js"></script></body></html>

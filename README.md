@@ -4,7 +4,7 @@
 
 | 游戏 | 玩法 |
 | --- | --- |
-| [日光里的家](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/) | 从玄关进入三维住宅，随时接手镜头，切换季节和时刻观察各个房间的日照。 |
+| [日光里的家](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/) | [试搭隔断和转角柜](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/dining/)，带着选好的搭配从玄关走遍全屋，观察四季的日照。 |
 | [二十四节气 · 四时画卷](https://zhaihaoran.github.io/web-game-arcade/games/solar-terms/) | 拖动水墨画卷，赏四季山水、听风雨弦音，读二十四节气与七十二候。 |
 | [琥珀山径](https://zhaihaoran.github.io/web-game-arcade/games/pelican-lake-ride/) | 骑过 8.64 公里开放式山径上的七处风景，可分段出发、自由环视并体验昼夜变化。 |
 | [ATLAS T-07 · 履带地形试验场](https://zhaihaoran.github.io/web-game-arcade/games/atlas-t07/) | 五款车型、四种地形。可切换第一人称驾驶，也能打开[三维剖视图](https://zhaihaoran.github.io/web-game-arcade/games/atlas-t07/#cutaway)查看部件特写与分解图。 |

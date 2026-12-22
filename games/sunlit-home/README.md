@@ -1,6 +1,14 @@
 # 日光里的家
 
-[开始漫游](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/)
+[开始漫游](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/) · [装修试搭](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/dining/) · [柔光玻璃与整面高柜](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/dining/?fit=13)
+
+## 装修试搭
+
+从全屋视图点「装修试搭」，可以在 6 个机位查看餐厅和玄关。选择整套方案，或点画面中的隔断和转角柜分别换款，含现状共 16 种搭配。按住「看现状」对比改造前后的效果。点「回全屋」可保留搭配、季节、时刻与朝向，继续漫游。
+
+复制试搭页地址即可分享选中的搭配和光照。选择「视频对照」可从设备打开视频，文件只在当前浏览器中播放，不会随链接分享。公开版没有附带家庭实拍或原始图纸。
+
+## 全屋漫游
 
 在全屋视图中拖动可旋转视角，双指或滚轮缩放。点房间名、缩略图或双击地面，进入第一人称视角。手机左下方摇杆控制步行，拖动画面转头。电脑上使用 WASD 移动，Q、E 控制视点高度。
 
