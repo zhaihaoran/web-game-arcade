@@ -4,7 +4,11 @@
 
 ## 镜头对照
 
+[看 32 秒 3D 光影短片](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/match/?film=1)。看到感兴趣的位置时点「从这里对照」，即可跳到对应的 3D 机位。第 05 镜可以比较转角柜和玻璃隔断的四种搭配。
+
 [跟原片走一遍](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/match/) · [03 玄关隔断](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/match/?shot=03) · [05 餐厅转角柜](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/match/?shot=05)
+
+短片、镜头对照和进门导览的左下角都有户型雷达。亮点标出估算的相机位置，扇形表示视线方向，金线记录本镜头最近走过的路径。在镜头对照页轻点雷达即可放大或缩小。
 
 对照页与 58 秒成片共用 15 个镜头的编号、顺序、停顿及 3D 机位。点目录跳转，拖动进度条或用左右方向键定位。点「自由看」从当前位置开始漫游。「进试搭」沿用玄关与餐厅机位，从其他空间会转至第 05 镜。
 

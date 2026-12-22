@@ -404,6 +404,14 @@ body.touring #scene{cursor:pointer}
  body[data-mode=walk] #instructions{padding:3px 5px 3px 11px}
  body[data-mode=walk] #instructions #filmLink{padding:4px 8px}
 }
+#tourRadar{display:none;width:clamp(135px,17vw,232px);height:auto;position:absolute;bottom:max(23px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));pointer-events:none}
+.arcade.touring #tourRadar{display:block}
+@container(max-width:900px){
+ #tourRadar{left:max(12px,env(safe-area-inset-left));bottom:calc(146px + env(safe-area-inset-bottom));width:clamp(128px,35vw,204px)}
+}
+@media(max-height:540px) and (max-width:900px){
+ #tourRadar{width:128px;bottom:calc(132px + max(8px,env(safe-area-inset-bottom)))}
+}
 </style>
 <link rel="preload" as="image" media="(pointer: coarse), (max-width: 640px)" crossorigin="anonymous" href="./light-mobile-fe7bb8ab9170.png">
 <link rel="preload" as="image" media="(pointer: fine) and (min-width: 641px)" crossorigin="anonymous" href="./light-3ee84c7857d8.png">
@@ -500,7 +508,7 @@ THE SOFTWARE.
     <p>按当地太阳时估算，正午为 12:00。未计入周围建筑遮挡和天气，效果仅供参考。</p>
   </details>
 </section>
-<section id="tourBar" class="glass" aria-label="导览控制" hidden>
+<canvas id="tourRadar" width="600" height="300" aria-label="导览位置与朝向"></canvas><section id="tourBar" class="glass" aria-label="导览控制" hidden>
   <div class="timeline"><strong id="chapter"></strong><input id="scrub" type="range" step="0.1" min="0" aria-label="漫游进度"><span id="elapsed"></span></div>
   <div class="transport"><span id="counter"></span><a id="tourMatch" href="./match/" data-ic="compare">镜头对照</a><div><button id="back" data-ic="back" title="上一段"></button><button id="play"></button><button id="next" data-ic="next" title="下一段"></button></div><button id="quit" data-ic="walk">自由看</button></div>
 </section>
@@ -517,6 +525,6 @@ THE SOFTWARE.
 
  <div class="how"><a id="matchGuide" href="./match/" data-ic="compare">镜头对照 ↗</a><p>按原片路线查看 15 个镜头。选本机实拍或对照成片，可和 3D 画面同步播放。</p></div><div class="how"><b data-ic="grid">装修试搭</b><p>从现状、三套整案和单件中选择隔断与转角柜。点「回全屋」带着搭配继续漫游，或开启进门导览。</p></div><div class="notes"><p>层高按 2.70 米建模，尺寸和光影仅供参考。</p><p><a href="../../">返回游戏厅</a></p></div>
 </dialog>
-<script type="module" src="./assets/home-QFDP32TE.js"></script>
+<script type="module" src="./assets/home-MQD3TGQR.js"></script>
 
 </body></html>

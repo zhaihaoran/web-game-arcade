@@ -119,6 +119,38 @@ nav em{font-size:11px;font-style:normal;background:#efe2c6;color:#865c23;padding
 @media(max-width:719px) and (orientation:landscape) and (min-width:561px){
  .deck{display:block;padding-block:3px}.timeline{margin:0}.timeline input{max-height:19px}
 }
+#clipOpen{background:var(--green);color:white;height:37px;padding:0 14px}
+#clipOpen svg{height:15px;width:15px;fill:currentColor}
+#clipOpen small{font:500 12px Menlo,monospace;color:#ffdc9f}
+#radar{position:absolute;left:var(--anchor);width:var(--mapW);bottom:clamp(7px,1.35vw,15px);border:0;display:block;padding:0;box-shadow:0 3px 14px #09202231;border-radius:10px;transition:width .16s;overflow:hidden}
+#radar:hover{background:none}
+#radar.wide{width:min(356px,calc(100% - var(--anchor) * 2 - 1px))}
+#location{display:block;width:100%;height:auto}
+#real.widePair{left:-8.888889%;top:-6.71875%;width:222.222222%;height:125%}
+#premiere{background:#102524;color:white;max-width:100vw;max-height:100dvh;padding:0;border:0;border-radius:18px;overflow:hidden}
+#premiere::backdrop{background:#061811d9;backdrop-filter:blur(8px)}
+.filmBar{height:48px;display:flex;align-items:center;padding:0 12px 0 17px;gap:12px}
+.filmBar span{font-size:12px;color:#cdded8;margin-right:auto}
+#clipClose{width:33px;height:33px}
+#clipClose:hover{background:#ffffff17}
+#reelFrame{height:min(80dvh,calc(100dvh - 131px),161vw,915px);min-width:min(284px,90vw);aspect-ratio:9/16;margin:auto;background:#061918}
+#reelFrame video{width:100%;height:100%;display:block;object-fit:contain}
+#continue{display:flex;margin:10px auto max(10px,env(safe-area-inset-bottom));border-radius:24px;background:#ffdfa8;color:#133830;padding:10px 20px}
+@media(max-width:700px){
+ #clipOpen{height:34px;font-size:13px;gap:4px;padding:0 9px}#clipOpen small{display:none}
+ header h1{white-space:nowrap}
+ header:has(#remove:not([hidden])) h1{display:none}
+ header:has(#remove:not([hidden])) #clipOpen{margin-left:auto}
+}
+@media(max-width:355px){
+ #fileLabel svg{display:none}
+ #fileLabel,#clipOpen{padding-inline:7px}header h1{font-size:14px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #premiere{border-radius:10px;max-width:97vw}
+ #reelFrame{height:calc(100dvh - 89px)}
+ .filmBar{height:40px}#continue{margin-block:5px;padding:6px 18px}
+}
 </style>
 <link rel="preload" as="image" media="(pointer: coarse), (max-width: 640px)" crossorigin="anonymous" href="../light-mobile-fe7bb8ab9170.png">
 <link rel="preload" as="image" media="(pointer: fine) and (min-width: 641px)" crossorigin="anonymous" href="../light-3ee84c7857d8.png">
@@ -150,6 +182,7 @@ THE SOFTWARE.
 <header>
  <a id="backHome" href="../" class="ghost" aria-label="回全屋"><svg viewBox="0 0 24 24"><path d="M19 12H4m7-7-7 7 7 7"/></svg>回全屋</a>
  <h1><span>日光里的家 <i></i></span>镜头对照</h1>
+ <button id="clipOpen" data-ic="play" data-file="./sunlit-d4087fc386f9.mp4" aria-label="看 32 秒 3D 短片">短片 <small>32s</small></button>
  <label id="fileLabel" class="ghost"><svg viewBox="0 0 24 24"><path d="M2 6h13v12H2zM15 10l7-4v12l-7-4Z"/></svg><span id="fileText">选择实拍</span><input type="file" id="media" accept="video/*" aria-label="选择本地实拍视频"></label>
  <button id="remove" hidden data-ic="close" title="移除实拍"></button>
 </header>
@@ -168,6 +201,7 @@ THE SOFTWARE.
     </div>
    </div>
    <button id="area" aria-label="播放或暂停"></button>
+   <button id="radar" type="button" title="放大位置图" aria-expanded="false"><canvas id="location" width="600" height="300" aria-hidden="true"></canvas></button>
    <div id="boot" role="status">正在准备镜头…</div>
   </div>
   <div class="deck">
@@ -190,5 +224,10 @@ THE SOFTWARE.
   <nav id="shots" aria-label="按成片编号选镜头"></nav>
  </aside>
 </main>
+<dialog id="premiere" aria-label="日光里的家 3D 短片">
+ <div class="filmBar"><strong>日光里的家</strong><span>3D 短片 · 32 秒</span><button id="clipClose" title="关闭短片" data-ic="close"></button></div>
+ <div id="reelFrame"></div>
+ <button id="continue" data-ic="compare">从这里对照</button>
+</dialog>
 
-<script type="module" src="../assets/match-2WY7MS4X.js"></script></body></html>
+<script type="module" src="../assets/match-FEH7X745.js"></script></body></html>
