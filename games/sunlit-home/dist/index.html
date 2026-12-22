@@ -376,6 +376,34 @@ body.touring #scene{cursor:pointer}
  #designLink{padding-inline:10px}
  #modes button,body[data-mode=walk] #modes button{width:30px;padding-inline:0}
 }
+#filmLink,#tourMatch,#matchGuide{display:inline-flex;align-items:center;gap:5px;pointer-events:auto;color:var(--green);font-size:13px;font-weight:600;text-decoration:none}
+#filmLink{padding:6px 13px;background:#fcfaf2e8;border:1px solid #cfdbcf;border-radius:32px}
+#filmLink:hover,#tourMatch:hover,#matchGuide:hover{background:#e2eee6}
+#tourMatch svg{width:16px;height:16px}
+@container(max-width:760px){
+ #instructions{gap:8px}
+ #instructions #filmLink{padding:5px 10px;font-size:12px}
+ #tourMatch{font-size:12px}
+}
+@container(max-width:495px){
+ #instructions>*:nth-child(n+4):not(#filmLink){display:none}
+ #tourMatch svg{display:none}
+}
+@container(max-width:385px){
+ body[data-mode=walk] #instructions>*:nth-child(n+2):not(#filmLink){display:none}
+ #tourMatch{padding-inline:4px}
+}
+#tourMatch{justify-self:start;white-space:nowrap}
+@container (max-width:370px){
+ #tourMatch{font-size:11px}
+ #tourBar .transport>div{gap:1px}
+ #tourBar .transport button:not(#quit){width:34px;height:34px}
+}
+#tourMatch{position:absolute;bottom:calc(100% + 9px);right:0;display:flex;align-items:center;justify-content:center;height:34px;padding:0 14px;background:#f8faf3f0;border-radius:18px;box-shadow:var(--shadow)}
+@container(max-width:540px){
+ body[data-mode=walk] #instructions{padding:3px 5px 3px 11px}
+ body[data-mode=walk] #instructions #filmLink{padding:4px 8px}
+}
 </style>
 <link rel="preload" as="image" media="(pointer: coarse), (max-width: 640px)" crossorigin="anonymous" href="./light-mobile-fe7bb8ab9170.png">
 <link rel="preload" as="image" media="(pointer: fine) and (min-width: 641px)" crossorigin="anonymous" href="./light-3ee84c7857d8.png">
@@ -474,7 +502,7 @@ THE SOFTWARE.
 </section>
 <section id="tourBar" class="glass" aria-label="导览控制" hidden>
   <div class="timeline"><strong id="chapter"></strong><input id="scrub" type="range" step="0.1" min="0" aria-label="漫游进度"><span id="elapsed"></span></div>
-  <div class="transport"><span id="counter"></span><div><button id="back" data-ic="back" title="上一段"></button><button id="play"></button><button id="next" data-ic="next" title="下一段"></button></div><button id="quit" data-ic="walk">自由看</button></div>
+  <div class="transport"><span id="counter"></span><a id="tourMatch" href="./match/" data-ic="compare">镜头对照</a><div><button id="back" data-ic="back" title="上一段"></button><button id="play"></button><button id="next" data-ic="next" title="下一段"></button></div><button id="quit" data-ic="walk">自由看</button></div>
 </section>
 <div id="boot"><span></span><p>正在布置房间…</p></div>
 </main>
@@ -487,8 +515,8 @@ THE SOFTWARE.
  <div class="how"><b data-ic="play">进门导览</b><p>跟着镜头走过 12 段空间。可拖动进度、切换房间，按空格或轻触画面暂停，点「自由看」接手镜头。</p></div>
  <div class="how"><b data-ic="sun">四季光影</b><p>先进入客厅，选一个季节，再拖动时间或播放全天日照。默认阳台朝南、北纬 35°，按当地太阳时估算。按 L 可切换夜景。</p></div>
 
- <div class="how"><b data-ic="grid">装修试搭</b><p>从现状、三套整案和单件中选择隔断与转角柜。点「回全屋」带着搭配继续漫游，或开启进门导览。</p></div><div class="notes"><p>层高按 2.70 米建模，尺寸和光影仅供参考。</p><p><a href="../../">返回游戏厅</a></p></div>
+ <div class="how"><a id="matchGuide" href="./match/" data-ic="compare">镜头对照 ↗</a><p>按原片路线查看 15 个镜头。选本机实拍或对照成片，可和 3D 画面同步播放。</p></div><div class="how"><b data-ic="grid">装修试搭</b><p>从现状、三套整案和单件中选择隔断与转角柜。点「回全屋」带着搭配继续漫游，或开启进门导览。</p></div><div class="notes"><p>层高按 2.70 米建模，尺寸和光影仅供参考。</p><p><a href="../../">返回游戏厅</a></p></div>
 </dialog>
-<script type="module" src="./assets/home-KJRDMI2N.js"></script>
+<script type="module" src="./assets/home-QFDP32TE.js"></script>
 
 </body></html>

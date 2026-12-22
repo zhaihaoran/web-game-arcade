@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ee">
+<link rel="icon" href="data:,">
+<title>镜头对照 · 日光里的家</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#193932;--green:#22594c;--paper:#f9f8f3;--dim:#6f7970;--line:#dfdfd5;--mint:#e3ede5;--header:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.4 "PingFang SC",system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
+button,a,label,select{color:inherit;border:none;display:inline-flex;align-items:center;justify-content:center;background:none;cursor:pointer;white-space:nowrap;text-decoration:none;font:inherit;font-weight:550;gap:6px;touch-action:manipulation;padding:0}
+button:hover,a:hover,label:hover{background:var(--mint)}
+a,button,label{border-radius:24px}
+:focus-visible,label:focus-within{outline:3px solid #c9934d;outline-offset:2px}
+[hidden]{display:none!important}
+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+header{height:calc(var(--header) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);flex:none}
+h1{font-size:17px;letter-spacing:.5px;margin:0 auto 0 8px}
+h1 span{color:var(--green)}i{border-right:1px solid #d3d5cb;margin:0 15px 0 9px}
+.ghost{height:37px;padding:0 14px;border:1px solid #c5cec4;color:var(--green)}
+#remove{width:34px;height:34px}
+#fileLabel{position:relative;overflow:hidden}
+#media{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,27vw,410px);flex:1;min-height:0}
+.viewer{display:flex;min-height:0;min-width:0;flex-direction:column;background:#192e2a}
+#screen{position:relative;display:flex;flex:1;align-items:center;justify-content:center;min-height:0;background:radial-gradient(ellipse at center,#384d43,#172b27)}
+#pair{display:flex;gap:4px}
+.pane{position:relative;overflow:hidden;aspect-ratio:9/16;background:#202d2b}
+.pane :is(canvas,video){display:block;position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill}
+#real.square{left:-5.5555556%;top:-9.6875%;width:213.33333333%;height:120%}
+.pane span{position:absolute;top:16px;left:16px;display:block;padding:6px 13px;border-radius:20px;color:#fffef8;font-size:13px;background:#122622b8;backdrop-filter:blur(9px);font-weight:550}
+#rightLabel{background:#fdf7e9e8;color:#34534a}
+#area,#boot{position:absolute;inset:0;width:100%;height:100%;background:transparent;border-radius:0}
+#area:focus-visible{outline-offset:-3px}
+#boot{display:grid;place-items:center;color:white;background:#1a332e}
+.deck{padding:16px max(5%,24px) max(14px,env(safe-area-inset-bottom));color:#f8f9f2;background:#1c3530}
+.track,.transport,.steps,.timeline,.choose,.listTitle{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.track strong{font-size:18px;letter-spacing:.5px;font-weight:550}
+.track strong b{font:550 17px Menlo,monospace;color:#ffd598;margin-right:12px}
+#sourceAt,.timeline,.listTitle span,nav time{font-variant-numeric:tabular-nums;color:#bacdc3;font-size:13px}
+#sourceAt{color:#e4dabe}
+#time{flex:1;margin:0;accent-color:#fbcd91;cursor:pointer;min-width:60px;height:28px}
+.timeline{margin:4px 0}
+#speed,#walk{width:86px;height:36px;color:#f8fbf7;border:1px solid #ffffff45;font-size:14px}
+.steps button{width:46px;height:44px}
+#toggle{background:#fff9ec;color:var(--green);border-radius:50%;width:44px}
+#toggle svg{fill:currentColor}
+.transport :is(button,a):hover{background:#ffffff2a}
+#toggle:hover{background:#f1d9af}
+aside{display:flex;min-height:0;min-width:0;flex-direction:column;padding:22px 20px 0;border-left:1px solid var(--line)}
+h2{font-size:16px;margin:0}
+.choose{gap:8px;margin-top:12px}
+#fit,#design{height:42px;border-radius:12px;font-weight:550}
+#fit{flex:1;min-width:0;border:1px solid #cfd5ca;background:white;padding:0 8px;font-size:14px;text-overflow:ellipsis}
+#design{padding:0 14px;background:var(--green);color:white}
+#tip{font-size:12px;line-height:1.6;margin:11px 1px;color:var(--dim)}
+.listTitle{border-top:1px solid var(--line);padding:18px 1px 13px}
+.listTitle span,nav time{color:#6c776e;font-size:12px}
+nav{min-height:0;overflow:auto;padding:0 0 max(12px,env(safe-area-inset-bottom));scrollbar-width:thin;scrollbar-color:#c9d0c4 transparent}
+nav button{padding:0 12px;min-height:45px;display:flex;width:100%;gap:14px;justify-content:flex-start;border-radius:11px;margin:0 0 3px}
+nav button b{color:#809588;font:500 13px Menlo,monospace}
+nav button span{margin-right:auto}
+nav button[aria-current=true]{background:var(--green);color:white}
+nav button[aria-current=true] :is(b,time){color:#ffdc9f}
+nav em{font-size:11px;font-style:normal;background:#efe2c6;color:#865c23;padding:3px 8px;border-radius:10px}
+@media(max-width:960px) and (min-width:701px){
+ main{grid-template-columns:minmax(0,1fr) 286px}aside{padding:16px 12px 0}#design{padding:0 8px}
+ .track strong{font-size:15px}.track strong b{margin-right:7px}
+}
+@media(max-width:700px) and (orientation:portrait), (max-width:560px){
+ :root{--header:53px}
+ header{gap:7px;padding-inline:12px}h1{font-size:15px;margin-left:2px}h1 span{display:none}
+ .ghost{padding:0 10px;font-size:13px;height:34px}header svg{width:16px}
+ #remove{width:25px}
+ body{height:auto;min-height:100dvh}
+ main{display:flex;flex-direction:column}
+ .viewer{flex:none}
+ #screen{height:min(88.88vw,51dvh);flex:none}
+ .pane span{font-size:11px;top:8px;left:7px;padding:4px 8px}
+ .deck{padding:11px 14px 10px}
+ .track strong,.track strong b{font-size:14px;letter-spacing:0}.track strong b{margin-right:6px}
+ .track{gap:4px}.timeline,#sourceAt{font-size:11px}
+ .timeline{margin:2px 0}
+ #speed,#walk{font-size:12px;width:72px;height:32px}
+ .steps{gap:0}.steps button,#toggle{height:36px;width:36px}
+ aside{padding:12px 14px 0;border:none}
+ .choose{margin:0}.compare h2{display:none}
+ #tip{font-size:11px;margin:7px 0 10px}
+ #fit,#design{height:38px}
+ .listTitle{padding:10px 1px}h2{font-size:14px}
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow:visible}
+ nav button{min-height:39px;gap:6px;padding:0 9px;font-size:13px;margin:0;background:#eceee7}
+ nav button b,nav time{font-size:11px}nav em{display:none}
+}
+@media(max-width:367px){
+ nav button{gap:5px;padding:0 6px;font-size:12px}
+ #sourceAt{font-size:10px}.track strong,.track strong b{font-size:12px}
+ header{gap:5px;padding-inline:7px}.ghost{padding-inline:7px}
+}
+@media(max-height:590px) and (min-width:561px){
+ :root{--header:43px}
+ main{grid-template-columns:minmax(0,1fr) 238px}
+ header{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}h1{font-size:14px}h1 span{display:none}
+ .ghost{font-size:12px;height:31px;padding:0 10px}
+ aside{padding:10px max(10px,env(safe-area-inset-right)) 0 10px}
+ .compare h2,nav em{display:none}.choose{margin:0}
+ #design,#fit{font-size:12px;padding-inline:6px;height:33px}
+ #tip{font-size:11px;line-height:1.3;margin:6px 0}
+ .listTitle{padding:6px 1px}h2{font-size:13px}
+ nav button{min-height:36px;font-size:12px;gap:8px}
+ .deck{padding:5px 16px max(5px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0 12px}
+ .track{grid-column:1/-1}.track strong,.track strong b{font-size:13px}.track strong b{margin-right:6px}#sourceAt,.timeline{font-size:11px}
+ .pane span{font-size:10px;top:5px;left:4px;padding:3px 5px}
+ .steps{gap:0}.steps button,#toggle{height:28px;width:28px}.steps svg{width:15px}
+ #speed,#walk{font-size:11px;width:auto;border:none;height:30px;gap:2px}
+ .transport{gap:4px}#walk svg{display:none}
+}
+@media(max-width:719px) and (orientation:landscape) and (min-width:561px){
+ .deck{display:block;padding-block:3px}.timeline{margin:0}.timeline input{max-height:19px}
+}
+</style>
+<link rel="preload" as="image" media="(pointer: coarse), (max-width: 640px)" crossorigin="anonymous" href="../light-mobile-fe7bb8ab9170.png">
+<link rel="preload" as="image" media="(pointer: fine) and (min-width: 641px)" crossorigin="anonymous" href="../light-3ee84c7857d8.png">
+<!-- Three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+</head>
+<body>
+<header>
+ <a id="backHome" href="../" class="ghost" aria-label="回全屋"><svg viewBox="0 0 24 24"><path d="M19 12H4m7-7-7 7 7 7"/></svg>回全屋</a>
+ <h1><span>日光里的家 <i></i></span>镜头对照</h1>
+ <label id="fileLabel" class="ghost"><svg viewBox="0 0 24 24"><path d="M2 6h13v12H2zM15 10l7-4v12l-7-4Z"/></svg><span id="fileText">选择实拍</span><input type="file" id="media" accept="video/*" aria-label="选择本地实拍视频"></label>
+ <button id="remove" hidden data-ic="close" title="移除实拍"></button>
+</header>
+<main>
+ <section class="viewer">
+  <div id="screen">
+   <div id="pair">
+    <div class="pane">
+     <canvas id="baseView" aria-label="网站现状"></canvas>
+     <video hidden muted playsinline preload="auto" id="real"></video>
+     <span id="leftLabel">3D 现状</span>
+    </div>
+    <div class="pane">
+     <canvas id="scene" aria-label="网站试搭效果"></canvas>
+     <span id="rightLabel">试搭方案</span>
+    </div>
+   </div>
+   <button id="area" aria-label="播放或暂停"></button>
+   <div id="boot" role="status">正在准备镜头…</div>
+  </div>
+  <div class="deck">
+    <div class="track"><strong id="shotName"></strong><span id="sourceAt"></span></div>
+    <div class="timeline"><output id="clock"></output><input type="range" id="time" min="0" step="0.03333333333333333" aria-label="成片进度"><output id="total">00:58</output></div>
+    <div class="transport">
+     <button id="speed">1×</button>
+     <div class="steps"><button id="prev" data-ic="back" title="上一镜"></button><button id="toggle" aria-label="播放"></button><button id="next" data-ic="next" title="下一镜"></button></div>
+     <a id="walk" data-ic="walk">自由看</a>
+    </div>
+  </div>
+ </section>
+ <aside>
+  <div class="compare">
+   <h2>右侧方案</h2>
+   <div class="choose"><select id="fit" aria-label="选择右侧方案"></select><a id="design">进试搭 <span>↗</span></a></div>
+   <p id="tip" role="status">可选择原片在本机同步对照，视频不会上传。</p>
+  </div>
+  <div class="listTitle"><h2>镜头目录</h2><span>15 镜 · 58 秒</span></div>
+  <nav id="shots" aria-label="按成片编号选镜头"></nav>
+ </aside>
+</main>
+
+<script type="module" src="../assets/match-2WY7MS4X.js"></script></body></html>

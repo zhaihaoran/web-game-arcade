@@ -2,6 +2,14 @@
 
 [开始漫游](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/) · [装修试搭](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/dining/) · [柔光玻璃与整面高柜](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/dining/?fit=13)
 
+## 镜头对照
+
+[跟原片走一遍](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/match/) · [03 玄关隔断](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/match/?shot=03) · [05 餐厅转角柜](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/match/?shot=05)
+
+对照页与 58 秒成片共用 15 个镜头的编号、顺序、停顿及 3D 机位。点目录跳转，拖动进度条或用左右方向键定位。点「自由看」从当前位置开始漫游。「进试搭」沿用玄关与餐厅机位，从其他空间会转至第 05 镜。
+
+页面默认比较 3D 现状与试搭。可在浏览器中选择对应的竖屏实拍或方形对照成片，左侧将同步播放本机画面。链接仅保留机位、光照与搭配。3D 视角按实拍估算，模型中的家具、门扇状态及绕行路线可能与实拍不同。
+
 ## 装修试搭
 
 从全屋视图点「装修试搭」，可以在 6 个机位查看餐厅和玄关。选择整套方案，或点画面中的隔断和转角柜分别换款，含现状共 16 种搭配。按住「看现状」对比改造前后的效果。点「回全屋」可保留搭配、季节、时刻与朝向，继续漫游。

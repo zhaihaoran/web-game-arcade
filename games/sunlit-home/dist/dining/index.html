@@ -136,6 +136,8 @@ header .brand{margin:0 auto 0 18px}
  #state{max-width:calc(100% - 116px);font-size:11px}
  #state strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 }
+#matchLink{display:flex;align-items:center;justify-content:space-between;color:var(--green);padding:10px 14px;margin:10px 0;border-radius:12px;background:#e2ede4;text-decoration:none;font-weight:600;font-size:14px}
+#film #clip{height:clamp(92px,100dvh - 398px,580px)}
 </style>
 <link rel="preload" as="image" media="(pointer: coarse), (max-width: 640px)" crossorigin="anonymous" href="../light-mobile-fe7bb8ab9170.png">
 <link rel="preload" as="image" media="(pointer: fine) and (min-width: 641px)" crossorigin="anonymous" href="../light-3ee84c7857d8.png">
@@ -215,7 +217,7 @@ THE SOFTWARE.
 </main>
 <dialog id="film">
   <div class="dialoghead"><h2>本地视频对照</h2><button data-close data-ic="close" title="关闭"></button></div>
-  <div class="seg" id="frameSelect"><button>入户侧 00:12</button><button>餐厅侧 00:20</button></div>
+  <a id="matchLink" href="../match/?shot=05">15 镜同步对照<span>看完整路线 ↗</span></a><div class="seg" id="frameSelect"><button>入户侧 00:12</button><button>餐厅侧 00:20</button></div>
   <div id="videoFiles"><label>选择本地视频<input type="file" id="pickVideo" accept="video/*"></label><button id="clearVideo" hidden>移除视频</button></div>
   <video hidden id="clip" preload="none" playsinline muted controls></video>
   <p id="filmStatus"></p>
@@ -232,4 +234,4 @@ THE SOFTWARE.
  <p>先量隔断端头到转角的总长、回折段宽度、柜深、吊顶净高和桌边距离。核实旧玻璃固定方式、对讲机及开关位置、柜门开启空间。画面按图纸比例和视频估算，光线、柜内分区及材质仅供比较。</p>
 </dialog>
 
-<script type="module" src="../assets/dining-YUMHVKSY.js"></script></body></html>
+<script type="module" src="../assets/dining-WQY3YDMJ.js"></script></body></html>
