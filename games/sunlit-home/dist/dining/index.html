@@ -138,6 +138,14 @@ header .brand{margin:0 auto 0 18px}
 }
 #matchLink{display:flex;align-items:center;justify-content:space-between;color:var(--green);padding:10px 14px;margin:10px 0;border-radius:12px;background:#e2ede4;text-decoration:none;font-weight:600;font-size:14px}
 #film #clip{height:clamp(92px,100dvh - 398px,580px)}
+#compareLink{height:38px;display:flex;align-items:center;gap:6px;padding:0 14px;white-space:nowrap;border-radius:20px;background:#dfece2;color:var(--green);text-decoration:none;font-weight:600}
+#compareLink:hover{background:#ccdfd0}
+@media(max-width:575px){header .brand{display:none}#compareLink{height:35px;padding:0 11px;gap:3px;font-size:13px}}
+@media(max-width:389px){
+ .actions #ref{font-size:12px;padding:0 7px}.actions #ref svg,#compareLink svg{display:none}
+ #compareLink,#backHome{font-size:12px;padding-inline:8px}
+ .actions #save,.actions #help{min-width:32px;width:32px;padding:0}
+}
 </style>
 <link rel="preload" as="image" media="(pointer: coarse), (max-width: 640px)" crossorigin="anonymous" href="../light-mobile-fe7bb8ab9170.png">
 <link rel="preload" as="image" media="(pointer: fine) and (min-width: 641px)" crossorigin="anonymous" href="../light-3ee84c7857d8.png">
@@ -170,7 +178,7 @@ THE SOFTWARE.
  <a id="backHome" href="../" title="带着当前搭配回全屋漫游"><svg viewBox="0 0 24 24"><path d="M19 12H4m7-7-7 7 7 7"/></svg>回全屋</a>
  <div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14 16 4l12 10M7 12v14h18V12M13 25v-7l4-2 3 2v7"/><circle cx="25" cy="6" r="2.7" fill="#c49046" stroke="none"/></svg><span>日光里的家</span><i></i>餐厅改造</div>
  <div class="actions">
-  <button id="ref" data-ic="play" aria-label="选择本地视频对照">视频对照</button>
+  <a id="compareLink" href="./compare/" aria-label="隔断和转角柜四案对比视频"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2L14 8L3 14Z"/></svg>四案短片</a><button id="ref" data-ic="play" aria-label="选择本地视频对照">视频对照</button>
   <button id="save" data-ic="photo" title="保存当前机位效果图"><span>保存画面</span></button>
   <button id="help" title="操作说明和尺寸依据" data-ic="help"></button>
  </div>

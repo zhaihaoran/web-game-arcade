@@ -2,6 +2,12 @@
 
 [开始漫游](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/) · [装修试搭](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/dining/) · [柔光玻璃与整面高柜](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/dining/?fit=13)
 
+## 四案短片
+
+[看 40 秒隔断与转角柜对比](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/dining/compare/)。进门看三种隔断，14 秒起看餐厅转角柜，28 秒对比柔光玻璃搭配整面高柜的效果，33 秒起四套搭配同屏。
+
+左侧为现状复原，右侧为改造模拟。点「＋ 选择实拍」载入本机的 74 秒竖屏原片，可在左侧对照。点方案字母可以停在固定机位，再点「试搭」进入对应的 3D 方案。机位、光线和尺寸均为估算，原片留在设备上。
+
 ## 镜头对照
 
 [看 54 秒全屋漫游](https://zhaihaoran.github.io/web-game-arcade/games/sunlit-home/match/?film=1)。沿原片的 15 个机位，经过玄关、厨房门口、餐厅、客厅、主卧、双卫和阳台。第 15–20 秒可以看清转角柜。右上角的户型图显示相机位置和朝向。

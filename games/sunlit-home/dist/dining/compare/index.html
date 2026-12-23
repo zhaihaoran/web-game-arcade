@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102720">
+<link rel="icon" href="data:,">
+<title>隔断与转角柜 · 四套方案对比</title>
+<style>:root{color-scheme:dark;--ivory:#fbf9f1;--dim:#b8cdc4;--line:#ffffff26;--green:#1b483b;--aqua:#b3e9cd;--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#102720;color:var(--ivory);font:15px/1.52 "PingFang SC","Microsoft YaHei",sans-serif}
+main,header,.bar,.links,.group>div{display:flex;align-items:center}
+main{min-height:100vh;min-height:100dvh;padding:calc(16px + var(--safeT)) max(16px,env(safe-area-inset-left)) calc(16px + var(--safeB)) max(16px,env(safe-area-inset-right));justify-content:center;gap:clamp(26px,5vw,90px)}
+aside{width:clamp(336px,33vw,425px);flex:none}h1,h2,p{margin:0}
+button,a,label{font:inherit;cursor:pointer;color:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none;background:none;border:0;border-radius:14px;padding:0;touch-action:manipulation}
+:focus-visible,label:focus-within{outline:2px solid var(--aqua);outline-offset:1px}
+[hidden]{display:none!important}button:hover,a:hover,label:hover{background:#ffffff16}
+header{justify-content:space-between;padding-bottom:19px;border-bottom:1px solid var(--line)}
+header a{color:var(--dim);height:36px}header label,#remove{position:relative;height:38px;border:1px solid #799c91;border-radius:22px;padding:0 15px}
+#pick{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+h1{margin:24px 0 10px;font-size:clamp(28px,3vw,38px);font-weight:590;letter-spacing:.02em}
+p{color:var(--dim);font-size:14px;line-height:1.8}.note{font-size:13px;margin-top:18px}
+.group{margin:22px 0}h2{font-size:16px;font-weight:550;margin:0 0 8px}
+.group>div,.links{gap:8px}
+.group button,.links>*{font-weight:550;height:58px;flex:1;gap:2px;border:1px solid var(--line);border-radius:12px;flex-direction:column;font-size:16px}
+.group small{font-size:12px;opacity:.85;font-weight:400}
+.links{margin-top:28px}.links>*{height:46px;font-size:15px}
+[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--aqua);color:#103627}
+#try{background:var(--ivory);color:var(--green)}#try:hover{background:#d8efe0}
+#watch{display:flex;flex-direction:column;align-items:center;min-width:0}
+#stage{position:relative;width:min(48vw,calc((100dvh - var(--safeT) - var(--safeB) - 82px)*.5625));aspect-ratio:9/16;background:#0b1a14;overflow:hidden;border-radius:16px}
+#movie,#surface{width:100%;height:100%;position:absolute;inset:0;border-radius:0}
+#surface{background:transparent}
+#surface span{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);background:#102720dd;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 24px #0003}
+.started #surface span{display:none}
+#reference{position:absolute;overflow:hidden;border-radius:3.57143% / 1.94805%;pointer-events:none}
+.bar{width:max(100%,256px);height:50px;gap:6px;font:500 13px/1.2 "Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+.bar button{width:33px;height:38px;flex:none}
+svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#surface svg{width:27px}
+#play path,#surface path,#sound path:first-child{fill:currentColor;stroke-width:1}
+.silent,.muted .waves{display:none}.muted .silent{display:block}
+#seek{width:40px;height:34px;min-width:36px;margin:0 3px;flex:1;cursor:pointer;accent-color:var(--aqua)}
+#tip.error{color:#ffce9a}
+@media(orientation:portrait) and (max-width:880px),(max-width:640px) and (min-height:540px){
+ main{flex-direction:column;padding:var(--safeT) 8px calc(8px + var(--safeB));gap:0;justify-content:flex-start}
+ aside{display:contents}
+ header,nav,.links,#tip,#watch{width:min(100%,540px)}
+ header{order:-1;height:46px;border:none;padding:0 5px;font-size:14px}
+ header label,#remove{height:32px;padding:0 10px}
+ #stage{width:min(100%,max(250px,calc((100dvh - var(--safeT) - var(--safeB) - 238px)*.5625)));border-radius:10px}
+ h1,.note,.group small{display:none}
+ .group{display:flex;align-items:center;margin:0 0 6px;width:100%}
+ h2{font-size:14px;width:73px;padding-left:5px;margin:0}.group>div{flex:1;gap:5px}
+ .group button{height:36px;font-size:14px}.links{margin:0}.links>*{height:38px;font-size:14px}
+ #tip{order:3;font-size:12px;line-height:1.4;padding:6px 6px 0}
+ #tip.error{order:0}
+ .bar{width:100%;height:42px}
+}
+@media(orientation:landscape) and (max-height:630px){
+ main{padding:7px max(10px,env(safe-area-inset-left)) 7px max(10px,env(safe-area-inset-right));gap:20px}
+ #stage{width:min(43vw,calc((100dvh - 54px)*.5625))}#watch{width:42vw}
+ aside{width:min(45vw,380px)}
+ header{padding-bottom:6px}h1,.note{display:none}header label,#remove{height:32px;padding:0 10px}
+ .group{margin:8px 0}h2{font-size:14px;margin-bottom:3px}.group button{height:34px}.group small{display:none}
+ #tip{margin-top:8px;font-size:12px;line-height:1.45}.links{margin-top:12px}.links>*{height:36px;font-size:14px}
+ .bar{height:40px;gap:1px;width:100%}
+}
+.focus main{padding:var(--safeT) 0 var(--safeB);justify-content:center;min-height:100dvh}
+.focus aside{display:none}.focus #watch{width:min(100%,max(280px,calc((100dvh - var(--safeT) - var(--safeB) - 50px)*.5625)))}
+.focus #stage{width:min(100%,calc((100dvh - var(--safeT) - var(--safeB) - 50px)*.5625));border-radius:0}
+.focus .bar{width:100%}
+</style>
+</head>
+<body>
+<main>
+ <section id="watch" aria-label="播放对比短片">
+  <div id="stage">
+   <video id="movie" src="./dining-10a8d762a09f.mp4" playsinline preload="auto" disablepictureinpicture></video>
+   <canvas id="reference" width="504" height="924" hidden></canvas>
+   <button id="surface" aria-label="播放或暂停"><span><svg viewBox="0 0 24 24"><path d="M7 4L20 12 7 20Z"/></svg></span></button>
+  </div>
+  <div class="bar">
+   <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M7 4L20 12 7 20Z"/></svg></button>
+   <output id="elapsed">0:00</output>
+   <input id="seek" type="range" aria-label="视频进度" min="0" max="40" step="0.033333333" value="0">
+   <span>0:40</span>
+   <button id="sound" aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="silent" d="M17 10L22 15M22 10L17 15"/></svg></button>
+   <button id="focus" aria-label="放大画面"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+  </div>
+ </section>
+ <aside>
+  <header><a href="../" id="return">‹　装修试搭</a>
+   <label id="choose">＋ 选择实拍<input type="file" id="pick" accept="video/*"></label>
+   <button id="remove" hidden>移除实拍</button>
+  </header>
+  <h1>隔断与转角柜</h1>
+  <p id="tip" aria-live="polite">左边是 3D 复原，右边是改造模拟。选择本机的 74 秒竖屏原片，左边就能显示实拍，文件不会上传。</p>
+  <nav aria-label="按方案跳转">
+   <div class="group"><h2>玄关隔断</h2><div id="entry"></div></div>
+   <div class="group"><h2>转角柜</h2><div id="corner"></div></div>
+  </nav>
+  <div class="links"><button id="all">四案同屏</button><a id="try" href="../?fit=11">试搭 A ↗</a></div>
+  <p class="note">机位按原片和户型估算。A+C 沿用 A 的柔光玻璃，搭配 C 的高柜。点击方案可跳到对应画面。</p>
+ </aside>
+</main>
+<script>(()=>{var x={x:28,y:126,w:504,h:924,gap:16},l=[{title:"\u7384\u5173\u9694\u65AD",view:"\u5165\u6237\u89C6\u89D2",start:0,from:368,to:380,crop:[0,0,660,1210]},{title:"\u9910\u5385\u8F6C\u89D2\u67DC",view:"\u9910\u5385\u89C6\u89D2",start:14,from:577,to:599,crop:[0,174,468,858]}],N=[["11","A","\u67D4\u5149\u73BB\u7483","\u7EC6\u7EB9\u73BB\u7483\u80FD\u900F\u5149\uFF0C\u8FDB\u95E8\u770B\u4E0D\u6E05\u9910\u684C\u4E0A\u7684\u6742\u7269\u3002"],["22","B","\u5F00\u653E\u534A\u67DC","\u53BB\u6389\u73BB\u7483\uFF0C\u8FDB\u95E8\u5C31\u80FD\u770B\u89C1\u9910\u684C\u3002"],["33","C","\u53CC\u9762\u6536\u7EB3\u67DC","\u4E24\u9762\u90FD\u80FD\u6536\u7EB3\uFF0C\u5B9E\u5FC3\u80CC\u677F\u4E5F\u4F1A\u6321\u4F4F\u5149\u3002"],["11","A","\u6D45\u6728\u9910\u8FB9\u67DC","\u4E66\u672C\u6536\u8FDB\u540A\u67DC\uFF0C\u53F0\u9762\u53EF\u4EE5\u7559\u7ED9\u5496\u5561\u673A\u3002"],["22","B","\u7070\u7EFF\u8336\u53F0","\u8336\u5177\u96C6\u4E2D\u653E\u5728\u6258\u76D8\u91CC\uFF0C\u53F0\u9762\u4ECD\u9700\u6574\u7406\u3002"],["33","C","\u6574\u9762\u9AD8\u67DC","\u5C42\u67B6\u6539\u6210\u5C01\u95ED\u9AD8\u67DC\uFF0C\u8F6C\u89D2\u5C11\u4E86\u6CE1\u8336\u7684\u4F4D\u7F6E\u3002"],["13","A+C","\u67D4\u5149\u73BB\u7483\u4E0E\u6574\u9762\u9AD8\u67DC","\u7384\u5173\u4ECD\u7136\u900F\u5149\uFF0C\u8F6C\u89D2\u6742\u7269\u85CF\u5728\u67DC\u95E8\u540E\u3002"],[null,"","\u56DB\u5957\u642D\u914D",""]],T=[0,5,9.5,14,19,23.5,28,33,40],L=N.map(([t,e,r,a],s)=>({i:s,start:T[s],end:T[s+1],shot:s<3?0:s<7?1:2,fit:t,key:e,label:r,note:a})),v=t=>L.find(e=>e.end>t)??L.at(-1);function O(t){let e=l[v(t).shot];if(!e)return null;let r=Math.max(0,Math.round((t-e.start)*30));return Math.min(e.from+r/2,e.to)}var Q=[["\u5165\u6237","\u7384\u5173\u9694\u65AD",3,[[.6,759,632,-107,-4,1.39,95],[1.2,757,629,-98,-4,1.4,95],[1.65,757,622,-84,-4,1.41,95],[2.05,758,618,-61,-6,1.42,95],[2.47,761,616,-41,-6,1.43,95],[2.78,764,614,-30,-7,1.44,95]]],["\u53A8\u623F\u95E8\u53E3","\u73BB\u7483\u95E8\u4E0E\u51B0\u7BB1",4,[[4.7,766,589,38,0,1.42,94],[5.16,776,585,43,2,1.42,94],[5.65,786,577,61,3,1.42,94],[6.18,795,575,79,6,1.42,94],[6.7,797,571,92,6,1.42,94],[7.1,799,568,109,3,1.43,94],[7.48,800,568,126,0,1.43,94],[8,799,569,112,-5,1.42,94],[8.57,794,571,89,-5,1.42,94]]],["\u7384\u5173","\u73BB\u7483\u9694\u65AD",5,[[11.1,776,598,-27,-5,1.4,98],[11.55,777,603,-49,-6,1.38,98],[12,777,608,-63,-4,1.36,98],[12.5,777,613,-78,-3.5,1.357,102],[13,775,609,-72,-3,1.37,101],[13.6,769,597,-65,-6,1.4,99],[14.5,750,557,-70,-7,1.44,97]],[12.5,1]],["\u5BA2\u9910\u5385","\u4ECE\u7384\u5173\u671B\u5411\u9633\u53F0",4,[[14.5,750,557,-70,-7,1.44,97],[15.5,719,540,-81,-6,1.43,97],[16.5,682,533,-85,-7,1.43,97],[17.5,657,527,-92,-6,1.46,97],[18.17,648,531,-108,-4,1.47,97]]],["\u9910\u5385","\u8F6C\u89D2\u67DC\u4E0E\u9910\u684C",6,[[18.94,653,520,-162,-5,1.47,100],[19.42,649,516,-165,-5,1.47,100],[19.966667,644,514,-169.17,-4.17,1.471,99.1],[20.5,634,517,-167,-6,1.46,99],[21.08,619,522,-147,-5,1.46,99],[21.7,607,531,-129,-6,1.46,99]],[19.966667,2.5]],["\u5BA2\u5385","\u6C99\u53D1\u4E0E\u7535\u89C6\u5899",3,[[22.23,597,541,-118,-6,1.45,96],[22.8,579,549,-106,-7,1.44,96],[23.5,542,558,-98,-6,1.44,96],[24.14,512,562,-90,-6,1.44,96],[24.54,500,565,-76,-5,1.44,96],[25.13,490,567,-54,-5,1.44,96]]],["\u8FC7\u5385","\u5BA2\u536B\u95E8\u53E3",3.5,[[26.1,503,555,15,-3,1.47,96],[26.55,510,543,20,-3,1.47,96],[27.3,522,525,23,-2,1.47,96],[28,533,501,23,-2,1.46,96],[28.67,539,483,19,-3,1.44,96],[29.24,541,471,18,-3,1.44,96]]],["\u4E3B\u5367\u5165\u53E3","\u6728\u5730\u677F\u8FC7\u9053",3,[[33.5,539,447,-89,-5,1.47,95],[34.5,504,445,-88,-6,1.47,95],[35.5,456,440,-86,-5,1.47,95],[36.5,395,434,-84,-4,1.47,95]]],["\u4E3B\u5367","\u7A97\u8FB9\u4E0E\u5E8A\u5934",5,[[36.5,395,434,-84,-4,1.47,95],[37.5,351,430,-79,-5,1.46,95],[38.5,329,426,-65,-6,1.45,95],[39.5,323,424,-47,-6,1.45,95],[40.32,322,423,-34,-6,1.44,95],[41.4,324,422,-16,-7,1.45,95]]],["\u4E3B\u536B","\u6D17\u624B\u53F0\u4E0E\u6DCB\u6D74",3.5,[[44.7,464,435,32,-7,1.42,97],[45.13,466,421,34,-7,1.43,97],[45.75,469,401,21,-10,1.42,97],[46.6,468,382,2,-11,1.42,97],[47.23,460,373,-12,-12,1.42,97],[47.83,449,371,-44,-12,1.42,97]]],["\u8FC7\u5385\u56DE\u671B","\u4ECE\u4E3B\u5367\u770B\u5411\u9910\u5385",3,[[51.7,453,437,130,-3,1.47,95],[52.2,477,442,136,-5,1.47,95],[52.74,503,446,144,-4,1.47,95],[53.15,524,446,116,-5,1.47,95],[53.67,534,446,84,-6,1.47,95],[54.2,540,446,29,-4,1.47,95]]],["\u5BA2\u536B","\u955C\u67DC\u4E0E\u6DCB\u6D74",3.5,[[55.16,554,396,51,-7,1.39,101],[55.93,554,385,64,-8,1.39,101],[56.46,554,381,60,-9,1.39,101],[57.13,553,379,32,-10,1.39,101],[58.05,553,375,1,-9,1.39,101]]],["\u5BA2\u5385\u5411\u9633\u53F0","\u7A7F\u8FC7\u5BA2\u5385",4.5,[[63.66,510,545,-99,-7,1.46,95],[64.5,469,554,-102,-7,1.45,95],[65.5,416,560,-105,-7,1.44,95],[66.5,355,568,-111,-6,1.44,95],[67.27,305,581,-112,-7,1.43,95],[67.6,285,599,-107,-7,1.43,95]]],["\u9633\u53F0","\u7A97\u8FB9\u82B1\u67B6",4.5,[[67.6,285,599,-107,-7,1.43,95],[68.5,251,628,-98,-7,1.43,95],[69.5,214,642,-95,-6,1.43,95],[70.3,184,642,-100,-5,1.43,95],[71.1,147,640,-122,-8,1.42,95],[71.64,135,639,-113,-7,1.42,95]]],["\u56DE\u671B\u5BA2\u5385","\u4ECE\u9633\u53F0\u770B\u56DE\u7384\u5173",2.5,[[73.62,194,640,58,-6,1.45,96],[73.9,199,639,72,-6,1.45,96],[74.16,205,638,80,-6,1.45,96],[74.25,207,638,82,-6,1.45,96]],[74.25,1.56]]],I=30,$=t=>String(t).padStart(2,"0");var _=0,F=Q.map(([t,e,r,a,s],A)=>{if(a.some(R=>R.length!==7||!R.every(Number.isFinite)))throw Error("Invalid camera key for "+t);let M=_,C=_+=r,m=a[0][0],g=a.at(-1)[0],y=(g-m)/(r-(s?.[1]||0)),D=s?M+(s[0]-m)/y:null;return{name:t,focus:e,id:$(A+1),index:A,duration:r,start:M,end:C,keys:a,hold:s,from:m,to:g,rate:y,mark:D}}),G=_,J=(t,e,r)=>Math.min(r,Math.max(e,t));function U(t){return"#f="+J(Math.round(t*I),0,G*I-1)}var n=t=>document.getElementById(t),o=n("movie"),S=n("seek"),E=n("tip"),f=n("reference"),Z="../",q=E.textContent,B=-1,c=null,u="",h=-1,p=-1,z=0;function d(t,e=!1){E.textContent=t,E.classList.toggle("error",e)}n("return").href=Z;d(q);var w=t=>{document.body.classList.add("started"),o.currentTime=t,k()},X=L.map(t=>{let e=t.fit?document.createElement("button"):n("all");if(t.fit){let r=document.createElement("small");r.textContent=t.key==="A+C"?"\u67D4\u5149\u4E0E\u9AD8\u67DC":t.label,e.append(t.key,r),e.setAttribute("aria-label",l[t.shot].title+" "+t.key+" "+t.label),n(t.shot?"corner":"entry").append(e)}return e.onclick=()=>{o.pause(),w(t.start+(t.i===0?1:t.i===3?1.6:t.fit?.52:.06))},e});function Y(t){if(t.i===B)return;B=t.i,X.forEach((r,a)=>r.setAttribute("aria-pressed",String(a===t.i)));let e=t.fit?"?fit="+t.fit+U(F[t.shot?4:2].mark+.15):"";n("try").href=Z+e,n("try").textContent=t.fit?"\u8BD5\u642D "+t.key+" \u2197":"\u81EA\u7531\u8BD5\u642D \u2197"}var i=f.getContext("2d",{alpha:!1});i.imageSmoothingQuality="high";for(let[t,e]of Object.entries({left:x.x/1080,top:x.y/1920,width:x.w/1080,height:x.h/1920}))f.style[t]=100*e+"%";function b(){let t=c;c=null,h=p=-1,t&&(t.onseeked=t.onerror=t.onloadedmetadata=null,t.pause(),t.removeAttribute("src"),t.load()),u&&URL.revokeObjectURL(u),u="",n("pick").value="",f.hidden=n("remove").hidden=!0,n("choose").hidden=!1,d(q)}function H(){!c||c.readyState<1||c.seeking||h<0||h===p||(c.currentTime=(h+.45)/30)}function j(t){if(!t)return;b(),d("\u6B63\u5728\u8BFB\u53D6\u672C\u673A\u539F\u7247\u2026");let e=document.createElement("video");e.muted=!0,e.playsInline=!0,e.preload="auto",u=URL.createObjectURL(t),e.onerror=()=>{u===e.src&&(b(),d("\u6D4F\u89C8\u5668\u65E0\u6CD5\u89E3\u7801\uFF0C\u8BF7\u6362\u652F\u6301\u539F\u7247\u7684\u6D4F\u89C8\u5668\u6216\u9009\u7528 H.264 \u7248\u672C\u3002",!0))},e.onloadedmetadata=()=>{if(u===e.src){if(Math.abs(e.duration-74.37)>.85||Math.abs(e.videoWidth/e.videoHeight-9/16)>.025){b(),d("\u8BF7\u9009\u62CD\u6444\u623F\u5C4B\u7684 74 \u79D2\u7AD6\u5C4F\u539F\u7247\uFF0C\u4EE5\u4FBF\u5BF9\u9F50\u4E24\u4E2A\u673A\u4F4D\u3002",!0);return}c=e,n("choose").hidden=!0,n("remove").hidden=!1,d("\u5DE6\u8FB9\u662F\u672C\u673A\u5B9E\u62CD\uFF0C\u53F3\u8FB9\u662F\u6539\u9020\u6A21\u62DF\u3002\u539F\u7247\u53EA\u5728\u8BBE\u5907\u4E0A\u8BFB\u53D6\u3002"),k()}},e.onseeked=()=>{if(c!==e||h<0||e.seeking)return;let r=Math.round(e.currentTime*30-.45),a=l.findIndex(y=>r>=y.from&&r<=y.to);if(a<0||a!==v(o.currentTime).shot){H();return}let[s,A,M,C]=l[a].crop,m=e.videoWidth/720,g=e.videoHeight/1280;i.drawImage(e,s*m,A*g,M*m,C*g,0,0,f.width,f.height),i.fillStyle="#2f322ddf",i.beginPath(),i.roundRect(18,842,174,63,32),i.fill(),i.fillStyle="#fffdf6",i.font='550 32px "PingFang SC",sans-serif',i.textAlign="center",i.fillText("\u539F\u7247\u5B9E\u62CD",105,886),p=r,f.hidden=!1,H()},e.src=u}n("pick").onchange=t=>j(t.target.files[0]);n("remove").onclick=b;function k(){let t=Math.min(o.currentTime,40);S.value=String(t),n("elapsed").value="0:"+String(Math.floor(t)).padStart(2,"0");let e=v(t);if(Y(e),c){let r=O(t);h=r==null?-1:Math.round(r),f.hidden=h<0||p<0||!(p>=l[e.shot].from&&p<=l[e.shot].to),H()}}function V(){k(),!o.paused&&!o.ended&&(z=requestAnimationFrame(V))}function tt(){cancelAnimationFrame(z),V(),n("play").setAttribute("aria-label",o.paused?"\u64AD\u653E":"\u6682\u505C"),n("play").querySelector("path").setAttribute("d",o.paused?"M7 4L20 12 7 20Z":"M5 4H10V20H5ZM14 4H19V20H14Z")}var W=()=>{if(!o.paused){o.pause();return}o.ended&&w(0),document.body.classList.add("started"),o.play().catch(t=>{t.name!=="AbortError"&&d("\u64AD\u653E\u5931\u8D25\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u89C6\u9891\u3002",!0)})};o.onplay=o.onpause=o.onended=tt;o.onseeked=o.onloadeddata=o.ontimeupdate=k;o.onerror=()=>d("\u89C6\u9891\u52A0\u8F7D\u5931\u8D25\uFF0C\u8BF7\u5237\u65B0\u91CD\u8BD5\u3002",!0);n("surface").onclick=n("play").onclick=W;S.oninput=()=>w(+S.value);n("sound").onclick=()=>{o.muted=!o.muted,n("sound").classList.toggle("muted",o.muted),n("sound").setAttribute("aria-label",o.muted?"\u53D6\u6D88\u9759\u97F3":"\u9759\u97F3")};n("focus").onclick=()=>{let t=document.body.classList.toggle("focus");n("focus").setAttribute("aria-label",t?"\u8FD8\u539F\u753B\u9762":"\u653E\u5927\u753B\u9762")};document.addEventListener("keydown",t=>{t.key==="Escape"&&document.body.classList.contains("focus")&&n("focus").click(),!(t.metaKey||t.altKey||t.ctrlKey||t.target.matches("button,a,input"))&&(t.code==="Space"&&(t.preventDefault(),W()),(t.key==="ArrowRight"||t.key==="ArrowLeft")&&w(Math.max(0,Math.min(40,o.currentTime+(t.key==="ArrowLeft"?-1:1)))))});window.addEventListener("pagehide",t=>{o.pause(),!t.persisted&&u&&b()});k();})();
+</script>
+</body>
+</html>
